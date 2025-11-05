@@ -1,27 +1,44 @@
 <template>
   <div class="app-container">
     <div class="filter-container">
-      <el-select
-        v-model="listQuery.deviceId"
-        placeholder="选择设备"
-        clearable
-        filterable
-        style="width: 250px;"
-        class="filter-item"
-      >
-        <el-option
-          v-for="device in deviceList"
-          :key="device.id"
-          :label="device.deviceName"
-          :value="device.id"
-        />
-      </el-select>
-      <el-button class="filter-item" type="primary" icon="el-icon-search" @click="handleFilter">
-        搜索
-      </el-button>
-      <el-button class="filter-item" type="success" icon="el-icon-refresh" @click="handleRefresh">
-        刷新
-      </el-button>
+      <div class="filter-item">
+        <span class="filter-label">用户名称</span>
+        <el-input v-model="listQuery.userName" placeholder="请输入用户名称" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">用户手机号</span>
+        <el-input v-model="listQuery.userPhone" placeholder="请输入用户手机号" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">设备名称</span>
+        <el-input v-model="listQuery.deviceName" placeholder="请输入设备名称" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">设备编号</span>
+        <el-input v-model="listQuery.deviceNum" placeholder="请输入设备编号" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">传感器名称</span>
+        <el-input v-model="listQuery.sensorName" placeholder="请输入传感器名称" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">传感器编号</span>
+        <el-input v-model="listQuery.sensorCode" placeholder="请输入传感器编号" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <el-button class="btn-search" type="primary" icon="el-icon-search" @click="handleFilter">
+          搜索
+        </el-button>
+        <el-button class="btn-refresh" type="success" icon="el-icon-refresh" @click="handleRefresh">
+          重置
+        </el-button>
+      </div>
     </div>
 
     <el-table
@@ -32,9 +49,26 @@
       highlight-current-row
       style="width: 100%; margin-top: 20px;"
     >
-      <el-table-column label="ID" prop="id" align="center" width="80">
+      <el-table-column label="序号" type="index" align="center" width="80">
+      </el-table-column>
+      <el-table-column label="用户名称" align="center" min-width="120">
         <template slot-scope="{row}">
-          <span>{{ row.id }}</span>
+          <span>{{ row.userName || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="用户手机号" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.userPhone || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="设备名称" align="center" min-width="150">
+        <template slot-scope="{row}">
+          <span>{{ row.deviceName || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="设备编号" align="center" min-width="150">
+        <template slot-scope="{row}">
+          <span>{{ row.deviceNum || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="传感器名称" align="center" min-width="150">
@@ -47,26 +81,21 @@
           <span>{{ row.sensorCode }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="所属设备" align="center" min-width="150">
-        <template slot-scope="{row}">
-          <span>{{ row.deviceName }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="传感器类型" align="center" width="120">
         <template slot-scope="{row}">
-          <el-tag :type="getSensorTypeTagType(row.sensorType)">
-            {{ getSensorTypeName(row.sensorType) }}
+          <el-tag :type="getSensorTypeTagType(row.sensorTypeId)">
+            {{ getSensorTypeName(row.sensorTypeId) }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="当前数值" align="center" width="120">
         <template slot-scope="{row}">
-          <span>{{ row.currentValue || '-' }}</span>
+          <span>{{ row.sensorValue || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="校准值" align="center" width="100">
         <template slot-scope="{row}">
-          <span>{{ row.calibrationValue || 0 }}</span>
+          <span>{{ row.adjustValue || 0 }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
@@ -101,34 +130,28 @@ export default {
       list: [],
       total: 0,
       listLoading: true,
-      deviceList: [],
       listQuery: {
         pageNum: 1,
         pageSize: 10,
-        deviceId: null
+        deviceId: null,
+        deviceName: '',
+        deviceNum: '',
+        userName: '',
+        userPhone: '',
+        sensorName: '',
+        sensorCode: ''
       },
       sensorTypeMap: {
-        0: '温度传感器',
-        1: '湿度传感器',
-        2: '气体传感器'
+        5: '温度传感器',
+        6: '湿度传感器',
+        7: '气体传感器'
       }
     }
   },
   created() {
-    this.getDeviceList()
     this.getList()
   },
   methods: {
-    async getDeviceList() {
-      try {
-        const response = await getDeviceList({ pageNum: 1, pageSize: 100 })
-        if (response.code === 200 && response.data) {
-          this.deviceList = response.data.list || []
-        }
-      } catch (error) {
-        console.error('获取设备列表失败:', error)
-      }
-    },
     async getList() {
       this.listLoading = true
       try {
@@ -152,7 +175,13 @@ export default {
       this.listQuery = {
         pageNum: 1,
         pageSize: 10,
-        deviceId: null
+        deviceId: null,
+        deviceName: '',
+        deviceNum: '',
+        userName: '',
+        userPhone: '',
+        sensorName: '',
+        sensorCode: ''
       }
       this.getList()
     },
@@ -163,13 +192,20 @@ export default {
       })
     },
     getSensorTypeName(type) {
-      return this.sensorTypeMap[type] || '-'
+      // 根据数据库中的 sensor_type_id 映射名称
+      const typeMap = {
+        5: '温度传感器',
+        6: '湿度传感器',
+        7: '气体传感器'
+      }
+      return typeMap[type] || '-'
     },
     getSensorTypeTagType(type) {
+      // 根据数据库中的 sensor_type_id 映射标签类型
       const typeMap = {
-        0: 'danger',
-        1: 'primary',
-        2: 'warning'
+        5: 'danger',
+        6: 'primary',
+        7: 'warning'
       }
       return typeMap[type] || ''
     }
@@ -179,9 +215,20 @@ export default {
 
 <style scoped>
 .filter-container {
-  padding-bottom: 10px;
+  padding-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
 }
+
 .filter-item {
   margin-right: 10px;
+}
+
+.filter-label {
+  margin-right: 10px;
+  font-size: 14px;
+  color: #606266;
+  line-height: 32px;
 }
 </style>
