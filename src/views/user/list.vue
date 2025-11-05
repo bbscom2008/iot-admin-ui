@@ -59,11 +59,6 @@
           <span>{{ row.id }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="头像" align="center" width="100">
-        <template slot-scope="{row}">
-          <el-avatar :src="row.icon || defaultAvatar" />
-        </template>
-      </el-table-column>
       <el-table-column label="昵称" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.nikeName || '-' }}</span>
@@ -122,28 +117,25 @@
     />
 
     <el-dialog :title="isEdit ? '编辑用户' : '新增用户'" :visible.sync="dialogVisible" width="500px">
-      <el-form :model="userForm" label-width="90px">
-        <el-form-item label="手机号">
+      <el-form ref="userFormRef" :model="userForm" :rules="formRules" label-width="90px">
+        <el-form-item label="手机号" prop="phone">
           <el-input v-model="userForm.phone" />
         </el-form-item>
-        <el-form-item label="密码">
+        <el-form-item label="密码" :prop="isEdit ? '' : 'password'">
           <el-input v-model="userForm.password" type="password" :placeholder="isEdit ? '不修改可留空' : '请输入密码'" />
         </el-form-item>
-        <el-form-item label="昵称">
+        <el-form-item label="名称" prop="nikeName">
           <el-input v-model="userForm.nikeName" />
         </el-form-item>
         <el-form-item label="地址">
           <el-input v-model="userForm.address" />
-        </el-form-item>
-        <el-form-item label="头像URL">
-          <el-input v-model="userForm.icon" />
         </el-form-item>
         <el-form-item label="养殖类型">
           <el-select v-model="userForm.breedingType" placeholder="请选择">
             <el-option v-for="opt in breedTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="角色类型">
+        <el-form-item label="角色类型" prop="role">
           <el-select v-model="userForm.role" placeholder="请选择">
             <el-option v-for="opt in roleTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
           </el-select>
@@ -190,9 +182,23 @@ export default {
         password: '',
         nikeName: '',
         address: '',
-        icon: '',
-        breedingType: null,
-        role: null
+        breedingType: 0,
+        role: 0
+      },
+      formRules: {
+        phone: [
+          { required: true, message: '请输入手机号', trigger: 'blur' },
+          { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' }
+        ],
+        nikeName: [
+          { required: true, message: '请输入名称', trigger: 'blur' }
+        ],
+        role: [
+          { required: true, message: '请选择角色类型', trigger: 'change' }
+        ]
       }
     }
   },
@@ -234,9 +240,8 @@ export default {
         password: '',
         nikeName: '',
         address: '',
-        icon: '',
-        breedingType: null,
-        role: null
+        breedingType: 0,
+        role: 0
       }
     },
     handleEdit(row) {
@@ -248,13 +253,13 @@ export default {
         password: '',
         nikeName: row.nikeName || '',
         address: row.address || '',
-        icon: row.icon || '',
         breedingType: row.breedingType,
         role: row.role
       }
     },
     async submitForm() {
       try {
+        await this.$refs.userFormRef.validate()
         if (this.isEdit) {
           const { id, ...payload } = this.userForm
           await updateUserAdmin(id, payload)
@@ -266,7 +271,9 @@ export default {
         this.dialogVisible = false
         this.getList()
       } catch (e) {
-        console.error('提交失败', e)
+        if (e !== false) {
+          console.error('提交失败', e)
+        }
       }
     },
     async handleDelete(row) {

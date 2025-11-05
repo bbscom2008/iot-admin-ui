@@ -117,17 +117,19 @@ export function param2Obj(url) {
 }
 
 export const BREED_TYPE_LIST = [
-  { label: '猪', value: 0 },
+  { label: '鸡', value: 0 },
   { label: '羊', value: 1 },
   { label: '牛', value: 2 },
-  { label: '鸡', value: 3 },
+  { label: '猪', value: 3 },
   { label: '鸭', value: 4 },
-  { label: '其他', value: 5 }
+  { label: '鱼', value: 5 },
+  { label: '其他', value: 6 }
 ];
 
 export const ROLE_TYPE_LIST = [
   { label: '老板', value: 0 },
   { label: '饲养员', value: 1 },
   { label: '其他', value: 2 },
-  { label: 'PC管理员', value: 10 }
+  { label: '管理员', value: 10 },
+  { label: '员工', value: 11 }
 ];
