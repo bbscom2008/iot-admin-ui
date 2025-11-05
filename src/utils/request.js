@@ -25,7 +25,7 @@ service.interceptors.request.use(
   },
   error => {
     // do something with request error
-    console.log(error) // for debug
+    console.log('=====error=====',error) // for debug
     return Promise.reject(error)
   }
 )
@@ -45,10 +45,12 @@ service.interceptors.response.use(
   response => {
     const res = response.data
 
+    console.log('=====response===', response.data);
+    
     // if the custom code is not 200, it is judged as an error.
     if (res.code !== 200) {
       Message({
-        message: res.message || 'Error',
+        message: res.msg || 'Error',
         type: 'error',
         duration: 5 * 1000
       })
@@ -66,15 +68,16 @@ service.interceptors.response.use(
           })
         })
       }
-      return Promise.reject(new Error(res.message || 'Error'))
+      return Promise.reject(new Error(res.msg || 'Error'))
     } else {
       return res
     }
   },
   error => {
     console.log('err' + error) // for debug
+    const serverMsg = error && error.response && error.response.data && (error.response.data.msg || error.response.data.message)
     Message({
-      message: error.message,
+      message: serverMsg || error.message || '请求失败',
       type: 'error',
       duration: 5 * 1000
     })

@@ -44,3 +44,19 @@ export function deleteUser(id) {
     method: 'delete'
   })
 }
+
+export function updateUserAdmin(id, data) {
+  return request({
+    url: `/user/admin/update/${id}`,
+    method: 'post',
+    data
+  })
+}
+
+export function createUser(data) {
+  return request({
+    url: '/user/register',
+    method: 'post',
+    data
+  })
+}

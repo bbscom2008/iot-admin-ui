@@ -1,15 +1,48 @@
 <template>
   <div class="app-container">
     <div class="filter-container">
+      <span class="filter-item" style="line-height: 32px;">用户名称</span>
       <el-input
-        v-model="listQuery.search"
-        placeholder="请输入手机号或昵称"
+        v-model="listQuery.nickName"
+        placeholder="请输入用户名称"
         style="width: 200px;"
         class="filter-item"
-        @keyup.enter.native="handleFilter"
       />
+      <span class="filter-item" style="line-height: 32px;">手机号</span>
+      <el-input
+        v-model="listQuery.phone"
+        placeholder="请输入手机号"
+        style="width: 200px;"
+        class="filter-item"
+      />
+      <span class="filter-item" style="line-height: 32px;">养殖类型</span>
+      <el-select
+        v-model="listQuery.breedingType"
+        placeholder="请选择养殖类型"
+        style="width: 150px;"
+        class="filter-item"
+      >
+        <el-option label="全部" :value="null" />
+        <el-option v-for="opt in breedTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
+      </el-select>
+      <span class="filter-item" style="line-height: 32px;">用户类型</span>
+      <el-select
+        v-model="listQuery.platform"
+        placeholder="用户平台"
+        style="width: 150px;"
+        class="filter-item"
+      >
+        <el-option label="全部" :value="null" />
+        <el-option label="客户" value="mobile" />
+        <el-option label="后台用户" value="web" />
+      </el-select>
       <el-button class="filter-item" type="primary" icon="el-icon-search" @click="handleFilter">
         搜索
+      </el-button>
+    </div>
+    <div style="margin-bottom: 10px;">
+      <el-button type="success" icon="el-icon-plus" @click="handleCreate">
+        新增用户
       </el-button>
     </div>
 
@@ -65,10 +98,16 @@
           <span>{{ row.createdAt || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="220" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
             查看
+          </el-button>
+          <el-button type="warning" size="mini" @click="handleEdit(row)">
+            编辑
+          </el-button>
+          <el-button type="danger" size="mini" @click="handleDelete(row)">
+            删除
           </el-button>
         </template>
       </el-table-column>
@@ -77,14 +116,50 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="listQuery.page"
-      :limit.sync="listQuery.limit"
+      :page.sync="listQuery.pageNum"
+      :limit.sync="listQuery.pageSize"
       @pagination="getList"
     />
+
+    <el-dialog :title="isEdit ? '编辑用户' : '新增用户'" :visible.sync="dialogVisible" width="500px">
+      <el-form :model="userForm" label-width="90px">
+        <el-form-item label="手机号">
+          <el-input v-model="userForm.phone" />
+        </el-form-item>
+        <el-form-item label="密码">
+          <el-input v-model="userForm.password" type="password" :placeholder="isEdit ? '不修改可留空' : '请输入密码'" />
+        </el-form-item>
+        <el-form-item label="昵称">
+          <el-input v-model="userForm.nikeName" />
+        </el-form-item>
+        <el-form-item label="地址">
+          <el-input v-model="userForm.address" />
+        </el-form-item>
+        <el-form-item label="头像URL">
+          <el-input v-model="userForm.icon" />
+        </el-form-item>
+        <el-form-item label="养殖类型">
+          <el-select v-model="userForm.breedingType" placeholder="请选择">
+            <el-option v-for="opt in breedTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="角色类型">
+          <el-select v-model="userForm.role" placeholder="请选择">
+            <el-option v-for="opt in roleTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible=false">取 消</el-button>
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import { getUserList, createUser, updateUserAdmin, deleteUser } from '@/api/user'
+import { BREED_TYPE_LIST, ROLE_TYPE_LIST } from '@/utils/index'
 import Pagination from '@/components/Pagination'
 
 export default {
@@ -96,23 +171,28 @@ export default {
       total: 0,
       listLoading: true,
       listQuery: {
-        page: 1,
-        limit: 10,
-        search: ''
+        pageNum: 1,
+        pageSize: 10,
+        search: '',
+        nickName: '',
+        phone: '',
+        platform: 'mobile',
+        breedingType: null
       },
       defaultAvatar: 'https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif',
-      breedTypeMap: {
-        0: '猪',
-        1: '羊',
-        2: '牛',
-        3: '鸡',
-        4: '鸭',
-        5: '其他'
-      },
-      roleTypeMap: {
-        0: '老板',
-        1: '饲养员',
-        2: '其他'
+      breedTypeList: BREED_TYPE_LIST,
+      roleTypeList: ROLE_TYPE_LIST,
+      dialogVisible: false,
+      isEdit: false,
+      userForm: {
+        id: null,
+        phone: '',
+        password: '',
+        nikeName: '',
+        address: '',
+        icon: '',
+        breedingType: null,
+        role: null
       }
     }
   },
@@ -120,17 +200,23 @@ export default {
     this.getList()
   },
   methods: {
-    getList() {
+    async getList() {
       this.listLoading = true
-      // 暂时使用模拟数据，等后端提供用户列表接口后再替换
-      setTimeout(() => {
-        this.list = []
-        this.total = 0
+      try {
+        const response = await getUserList(this.listQuery)
+        if (response && response.code === 200 && response.data) {
+          this.list = response.data.list || []
+          this.total = response.data.total || 0
+        }
+      } catch (error) {
+        console.error('获取用户列表失败:', error)
+        this.$message.error('获取用户列表失败')
+      } finally {
         this.listLoading = false
-      }, 500)
+      }
     },
     handleFilter() {
-      this.listQuery.page = 1
+      this.listQuery.pageNum = 1
       this.getList()
     },
     handleView(row) {
@@ -139,8 +225,65 @@ export default {
         query: { id: row.id }
       })
     },
+    handleCreate() {
+      this.isEdit = false
+      this.dialogVisible = true
+      this.userForm = {
+        id: null,
+        phone: '',
+        password: '',
+        nikeName: '',
+        address: '',
+        icon: '',
+        breedingType: null,
+        role: null
+      }
+    },
+    handleEdit(row) {
+      this.isEdit = true
+      this.dialogVisible = true
+      this.userForm = {
+        id: row.id,
+        phone: row.phone || '',
+        password: '',
+        nikeName: row.nikeName || '',
+        address: row.address || '',
+        icon: row.icon || '',
+        breedingType: row.breedingType,
+        role: row.role
+      }
+    },
+    async submitForm() {
+      try {
+        if (this.isEdit) {
+          const { id, ...payload } = this.userForm
+          await updateUserAdmin(id, payload)
+          this.$message.success('保存成功')
+        } else {
+          await createUser(this.userForm)
+          this.$message.success('新增成功')
+        }
+        this.dialogVisible = false
+        this.getList()
+      } catch (e) {
+        console.error('提交失败', e)
+      }
+    },
+    async handleDelete(row) {
+      try {
+        await this.$confirm('确认删除该用户吗？', '提示', { type: 'warning' })
+        await deleteUser(row.id)
+        this.$message.success('删除成功')
+        this.getList()
+      } catch (e) {
+        if (e !== 'cancel') {
+          console.error('删除用户失败', e)
+        }
+      }
+    },
     getBreedTypeName(type) {
-      return this.breedTypeMap[type] || '-'
+      const item = this.breedTypeList.find(i => i.value === Number(type))
+      return item ? item.label : '-'
     },
     getBreedTypeTagType(type) {
       const typeMap = {
@@ -154,7 +297,8 @@ export default {
       return typeMap[type] || ''
     },
     getRoleTypeName(role) {
-      return this.roleTypeMap[role] || '-'
+      const item = this.roleTypeList.find(i => i.value === Number(role))
+      return item ? item.label : '-'
     },
     getRoleTypeTagType(role) {
       const typeMap = {
