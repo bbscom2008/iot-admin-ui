@@ -54,10 +54,10 @@
       highlight-current-row
       style="width: 100%; margin-top: 20px;"
     >
-      <el-table-column label="ID" prop="id" align="center" width="80">
-        <template slot-scope="{row}">
+      <el-table-column label="序号" type="index" align="center" width="80">
+        <!-- <template slot-scope="{row}">
           <span>{{ row.id }}</span>
-        </template>
+        </template> -->
       </el-table-column>
       <el-table-column label="昵称" align="center" min-width="120">
         <template slot-scope="{row}">
@@ -227,8 +227,8 @@ export default {
     },
     handleView(row) {
       this.$router.push({
-        path: '/user/detail',
-        query: { id: row.id }
+        path: '/device/list',
+        query: { userName: row.nikeName }
       })
     },
     handleCreate() {

@@ -1,42 +1,73 @@
 <template>
   <div class="app-container">
     <div class="filter-container">
-      <el-input
-        v-model="listQuery.search"
-        placeholder="请输入设备名称或设备编号"
-        style="width: 200px;"
-        class="filter-item"
-        @keyup.enter.native="handleFilter"
-      />
-      <el-select
-        v-model="listQuery.type"
-        placeholder="设备类型"
-        clearable
-        style="width: 150px;"
-        class="filter-item"
-      >
-        <el-option label="全部" :value="null" />
-        <el-option v-for="opt in deviceTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
-      </el-select>
-      <el-button class="filter-item" type="primary" icon="el-icon-search" @click="handleFilter">
-        搜索
-      </el-button>
-      <el-button class="filter-item" type="success" icon="el-icon-refresh" @click="handleRefresh">
-        刷新
+
+      <div class="filter-item">
+        <span class="filter-label">用户名称</span>
+        <el-input v-model="listQuery.userName" placeholder="请输入用户名称" style="width: 200px;" clearable />
+
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">用户手机号</span>
+        <el-input v-model="listQuery.userPhone" placeholder="请输入用户手机号" style="width: 200px;" class="filter-item"
+          clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">设备名称</span>
+        <el-input v-model="listQuery.deviceName" placeholder="请输入设备名称" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">设备编号</span>
+        <el-input v-model="listQuery.deviceNum" placeholder="请输入设备编号" style="width: 200px;" clearable />
+      </div>
+      <div class="filter-item">
+        <span class="filter-label">报警状态</span>
+        <el-select v-model="listQuery.warningStatus" placeholder="请选择报警状态" clearable style="width: 150px;">
+          <el-option label="全部" :value="null" />
+          <el-option label="正常" :value="0" />
+          <el-option label="报警" :value="1" />
+        </el-select>
+      </div>
+
+
+      <div class="filter-item">
+        <el-button class="btn-search" type="primary" icon="el-icon-search" @click="handleFilter">
+          搜索
+        </el-button>
+        <el-button class="btn-refresh" type="success" icon="el-icon-refresh" @click="handleRefresh">
+          重置
+        </el-button>
+
+      </div>
+    </div>
+
+    <!-- 新增设备按钮 -->
+    <div style="margin-bottom: 10px;">
+      <el-button type="primary" icon="el-icon-plus" @click="handleCreate">
+        新增设备
       </el-button>
     </div>
 
-    <el-table
-      v-loading="listLoading"
-      :data="list"
-      border
-      fit
-      highlight-current-row
-      style="width: 100%; margin-top: 20px;"
-    >
-      <el-table-column label="ID" prop="id" align="center" width="80">
-        <template slot-scope="{row}">
+
+
+    <el-table v-loading="listLoading" :data="list" border fit highlight-current-row
+      style="width: 100%; margin-top: 20px;">
+      <el-table-column label="序号" type="index" align="center" width="80">
+        <!-- <template slot-scope="{row}">
           <span>{{ row.id }}</span>
+        </template> -->
+      </el-table-column>
+      <el-table-column label="用户名称" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.userName || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="用户手机号" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.userPhone || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="设备名称" align="center" min-width="150">
@@ -65,20 +96,13 @@
       </el-table-column>
       <el-table-column label="信号强度" align="center" width="100">
         <template slot-scope="{row}">
-          <el-progress
-            :percentage="row.signal || 0"
-            :color="getSignalColor(row.signal)"
-            :stroke-width="8"
-          />
+          <el-progress :percentage="row.signal || 0" :color="getSignalColor(row.signal)" :stroke-width="8" />
         </template>
       </el-table-column>
       <el-table-column label="电量" align="center" width="100">
         <template slot-scope="{row}">
-          <el-progress
-            :percentage="row.electricQuantity || 0"
-            :color="getBatteryColor(row.electricQuantity)"
-            :stroke-width="8"
-          />
+          <el-progress :percentage="row.electricQuantity || 0" :color="getBatteryColor(row.electricQuantity)"
+            :stroke-width="8" />
         </template>
       </el-table-column>
       <el-table-column label="报警状态" align="center" width="100">
@@ -88,7 +112,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="250" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
             查看
@@ -96,34 +120,39 @@
           <el-button type="warning" size="mini" @click="handleEdit(row)">
             设置
           </el-button>
+          <el-button type="danger" size="mini" @click="handleDelete(row)">
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="listQuery.pageNum"
-      :limit.sync="listQuery.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="listQuery.pageNum" :limit.sync="listQuery.pageSize"
+      @pagination="getList" />
 
     <!-- 设备设置对话框 -->
-    <el-dialog title="设备设置" :visible.sync="settingsDialogVisible" width="800px">
+    <el-dialog :title="isEdit ? '设备设置' : '新增设备'" :visible.sync="settingsDialogVisible" width="800px">
       <el-form ref="settingsForm" :model="settingsForm" :rules="settingsRules" label-width="150px">
         <!-- 设备基本信息 -->
         <el-divider content-position="left">设备信息</el-divider>
+        <el-form-item label="用户名称" prop="userId">
+          <el-select v-if="!isEdit" v-model="settingsForm.userId" placeholder="请选择用户" filterable style="width: 100%;">
+            <el-option v-for="user in userList" :key="user.id" :label="user.nikeName" :value="user.id" />
+          </el-select>
+          <el-input v-else v-model="settingsForm.userName" disabled />
+        </el-form-item>
         <el-form-item label="设备名称" prop="deviceName">
           <el-input v-model="settingsForm.deviceName" placeholder="请输入设备名称" />
         </el-form-item>
-        <el-form-item label="设备编号">
-          <el-input v-model="settingsForm.deviceNum" disabled />
+        <el-form-item label="设备编号" :prop="isEdit ? '' : 'deviceNum'">
+          <el-input v-model="settingsForm.deviceNum" :disabled="isEdit" :placeholder="isEdit ? '' : '请输入设备编号'" />
         </el-form-item>
-        <el-form-item label="阶梯时间（秒）" prop="levelTime">
+        <el-form-item v-if="isEdit" label="阶梯时间（秒）" prop="levelTime">
           <el-input-number v-model="settingsForm.levelTime" :min="0" :step="1" style="width: 60%;" />
         </el-form-item>
 
         <!-- 极值设置 -->
+        <template v-if="isEdit">
         <el-divider content-position="left">极值设置</el-divider>
         <el-row :gutter="20">
           <el-col :span="12">
@@ -152,45 +181,54 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="湿度上限(%)" prop="humidityUpperLimit">
-              <el-input-number v-model="settingsForm.humidityUpperLimit" :precision="1" :step="0.1" :min="0" :max="100" style="width: 100%;" />
+              <el-input-number v-model="settingsForm.humidityUpperLimit" :precision="1" :step="0.1" :min="0" :max="100"
+                style="width: 100%;" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="湿度下限(%)" prop="humidityLowerLimit">
-              <el-input-number v-model="settingsForm.humidityLowerLimit" :precision="1" :step="0.1" :min="0" :max="100" style="width: 100%;" />
+              <el-input-number v-model="settingsForm.humidityLowerLimit" :precision="1" :step="0.1" :min="0" :max="100"
+                style="width: 100%;" />
             </el-form-item>
           </el-col>
         </el-row>
+        </template>
 
         <!-- 开关设置 -->
+        <template v-if="isEdit">
         <el-divider content-position="left">开关设置</el-divider>
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="总开关">
-              <el-switch v-model="settingsForm.masterSwitch" :active-value="1" :inactive-value="0" @change="handleMasterSwitchChange" />
+              <el-switch v-model="settingsForm.masterSwitch" :active-value="1" :inactive-value="0"
+                @change="handleMasterSwitchChange" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="断电开关">
-              <el-switch v-model="settingsForm.powerOffSwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+              <el-switch v-model="settingsForm.powerOffSwitch" :active-value="1" :inactive-value="0"
+                @change="handleSubSwitchChange" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="温度开关">
-              <el-switch v-model="settingsForm.tempSwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+              <el-switch v-model="settingsForm.tempSwitch" :active-value="1" :inactive-value="0"
+                @change="handleSubSwitchChange" />
             </el-form-item>
           </el-col>
-          
+
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="气体开关">
-              <el-switch v-model="settingsForm.gasSwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+              <el-switch v-model="settingsForm.gasSwitch" :active-value="1" :inactive-value="0"
+                @change="handleSubSwitchChange" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="湿度开关">
-              <el-switch v-model="settingsForm.humiditySwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+              <el-switch v-model="settingsForm.humiditySwitch" :active-value="1" :inactive-value="0"
+                @change="handleSubSwitchChange" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -214,22 +252,25 @@
           <div v-for="(phone, index) in settingsForm.alarmPhones" :key="index" style="margin-bottom: 10px;">
             <el-input v-model="settingsForm.alarmPhones[index]" :placeholder="'电话号码' + (index + 1)" style="width: 80%;">
               <el-button v-if="index === 0" slot="append" icon="el-icon-plus" @click="addPhoneNumber" />
-              <el-button v-if="settingsForm.alarmPhones.length > 1 && index !== 0" slot="append" icon="el-icon-minus" type="danger" @click="removePhoneNumber(index)" />
+              <el-button v-if="settingsForm.alarmPhones.length > 1 && index !== 0" slot="append" icon="el-icon-minus"
+                type="danger" @click="removePhoneNumber(index)" />
             </el-input>
           </div>
         </el-form-item>
+        </template>
       </el-form>
       <span slot="footer" class="dialog-footer">
         <el-button @click="settingsDialogVisible = false">取 消</el-button>
-        <el-button type="danger" @click="handleResetToDefault">恢复出厂设置</el-button>
-        <el-button type="primary" @click="handleSaveSettings">保 存</el-button>
+        <el-button v-if="isEdit" type="danger" @click="handleResetToDefault">恢复出厂设置</el-button>
+        <el-button type="primary" @click="handleSaveSettings">{{ isEdit ? '保 存' : '确 定' }}</el-button>
       </span>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { getDeviceList, getDeviceDetail, updateDeviceSettings } from '@/api/device'
+import { getDeviceList, getDeviceDetail, updateDeviceSettings, bindDevice, deleteDevice } from '@/api/device'
+import { getUserList } from '@/api/user'
 import Pagination from '@/components/Pagination'
 import { DEVICE_TYPE_LIST } from '@/utils/index'
 
@@ -244,13 +285,20 @@ export default {
       listQuery: {
         pageNum: 1,
         pageSize: 10,
-        search: '',
-        type: null
+        userName: '',
+        userPhone: '',
+        deviceName: '',
+        deviceNum: '',
+        warningStatus: null
       },
       deviceTypeList: DEVICE_TYPE_LIST,
       settingsDialogVisible: false,
+      isEdit: false,
+      userList: [],
       settingsForm: {
         id: null,
+        userId: null,
+        userName: '',
         deviceName: '',
         deviceNum: '',
         levelTime: 10,
@@ -286,8 +334,14 @@ export default {
         alarmMethod: 3
       },
       settingsRules: {
+        userId: [
+          { required: true, message: '请选择用户', trigger: 'change' }
+        ],
         deviceName: [
           { required: true, message: '请输入设备名称', trigger: 'blur' }
+        ],
+        deviceNum: [
+          { required: true, message: '请输入设备编号', trigger: 'blur' }
         ],
         levelTime: [
           { required: true, message: '请输入阶梯时间', trigger: 'blur' },
@@ -297,9 +351,24 @@ export default {
     }
   },
   created() {
+    // 检查路由参数，如果有用户名称则自动填充并搜索
+    if (this.$route.query.userName) {
+      this.listQuery.userName = this.$route.query.userName
+    }
     this.getList()
+    this.getUserList()
   },
   methods: {
+    async getUserList() {
+      try {
+        const response = await getUserList({ pageNum: 1, pageSize: 1000 })
+        if (response.code === 200 && response.data) {
+          this.userList = response.data.list || []
+        }
+      } catch (error) {
+        console.error('获取用户列表失败:', error)
+      }
+    },
     async getList() {
       this.listLoading = true
       try {
@@ -323,8 +392,11 @@ export default {
       this.listQuery = {
         pageNum: 1,
         pageSize: 10,
-        search: '',
-        type: null
+        userName: '',
+        userPhone: '',
+        deviceName: '',
+        deviceNum: '',
+        warningStatus: null
       }
       this.getList()
     },
@@ -334,14 +406,45 @@ export default {
         query: { id: row.id }
       })
     },
+    // 新增设备
+    handleCreate() {
+      this.isEdit = false
+      this.settingsForm = {
+        id: null,
+        userId: null,
+        userName: '',
+        deviceName: '',
+        deviceNum: '',
+        deviceType: 1, // 默认为 环境控制仪 
+        levelTime: 10,
+        gasUpperLimit: 3000,
+        gasLowerLimit: 1000,
+        tempUpperLimit: 38.0,
+        tempLowerLimit: 30.0,
+        humidityUpperLimit: 75.0,
+        humidityLowerLimit: 45.0,
+        masterSwitch: 1,
+        powerOffSwitch: 1,
+        tempSwitch: 1,
+        humiditySwitch: 1,
+        gasSwitch: 1,
+        dialingMethod: 1,
+        alarmMethod: 3,
+        alarmPhones: ['']
+      }
+      this.settingsDialogVisible = true
+    },
     async handleEdit(row) {
       try {
+        this.isEdit = true
         this.listLoading = true
         const response = await getDeviceDetail(row.id)
         if (response.code === 200 && response.data) {
           const detail = response.data
           this.settingsForm = {
             id: detail.id,
+            userId: detail.userId,
+            userName: row.userName || '',
             deviceName: detail.deviceName || '',
             deviceNum: detail.deviceNum || '',
             levelTime: detail.levelTime !== undefined && detail.levelTime !== null ? detail.levelTime : 10,
@@ -410,10 +513,10 @@ export default {
     // 子开关变化
     handleSubSwitchChange() {
       // 任意子开关打开时，自动打开总开关
-      if (this.settingsForm.powerOffSwitch === 1 || 
-          this.settingsForm.tempSwitch === 1 || 
-          this.settingsForm.humiditySwitch === 1 || 
-          this.settingsForm.gasSwitch === 1) {
+      if (this.settingsForm.powerOffSwitch === 1 ||
+        this.settingsForm.tempSwitch === 1 ||
+        this.settingsForm.humiditySwitch === 1 ||
+        this.settingsForm.gasSwitch === 1) {
         this.settingsForm.masterSwitch = 1
       }
     },
@@ -432,68 +535,104 @@ export default {
           alarmPhones: ['']
         })
         this.$message.success('恢复成功')
-      }).catch(() => {})
+      }).catch(() => { })
     },
     // 保存设置
     async handleSaveSettings() {
       try {
         await this.$refs.settingsForm.validate()
-        
-        // 校验电话号码格式
-        const phoneReg = /^1[3-9]\d{9}$/
-        const invalidPhones = this.settingsForm.alarmPhones.filter(phone => phone && phone.trim() && !phoneReg.test(phone))
-        if (invalidPhones.length > 0) {
-          this.$message.error('请输入正确的手机号码格式')
-          return
-        }
 
-        // 校验极值范围
-        if (this.settingsForm.gasUpperLimit !== null && this.settingsForm.gasLowerLimit !== null &&
+        if (this.isEdit) {
+          // 编辑模式：校验电话号码格式
+          const phoneReg = /^1[3-9]\d{9}$/
+          const invalidPhones = this.settingsForm.alarmPhones.filter(phone => phone && phone.trim() && !phoneReg.test(phone))
+          if (invalidPhones.length > 0) {
+            this.$message.error('请输入正确的手机号码格式')
+            return
+          }
+
+          // 校验极值范围
+          if (this.settingsForm.gasUpperLimit !== null && this.settingsForm.gasLowerLimit !== null &&
             this.settingsForm.gasUpperLimit <= this.settingsForm.gasLowerLimit) {
-          this.$message.error('气体上限必须大于气体下限')
-          return
-        }
-        if (this.settingsForm.tempUpperLimit !== null && this.settingsForm.tempLowerLimit !== null &&
+            this.$message.error('气体上限必须大于气体下限')
+            return
+          }
+          if (this.settingsForm.tempUpperLimit !== null && this.settingsForm.tempLowerLimit !== null &&
             this.settingsForm.tempUpperLimit <= this.settingsForm.tempLowerLimit) {
-          this.$message.error('温度上限必须大于温度下限')
-          return
-        }
-        if (this.settingsForm.humidityUpperLimit !== null && this.settingsForm.humidityLowerLimit !== null &&
+            this.$message.error('温度上限必须大于温度下限')
+            return
+          }
+          if (this.settingsForm.humidityUpperLimit !== null && this.settingsForm.humidityLowerLimit !== null &&
             this.settingsForm.humidityUpperLimit <= this.settingsForm.humidityLowerLimit) {
-          this.$message.error('湿度上限必须大于湿度下限')
-          return
-        }
+            this.$message.error('湿度上限必须大于湿度下限')
+            return
+          }
 
-        // 构造请求数据
-        const requestData = {
-          deviceName: this.settingsForm.deviceName,
-          deviceNum: this.settingsForm.deviceNum,
-          levelTime: this.settingsForm.levelTime,
-          gasUpperLimit: this.settingsForm.gasUpperLimit,
-          gasLowerLimit: this.settingsForm.gasLowerLimit,
-          tempUpperLimit: this.settingsForm.tempUpperLimit,
-          tempLowerLimit: this.settingsForm.tempLowerLimit,
-          humidityUpperLimit: this.settingsForm.humidityUpperLimit,
-          humidityLowerLimit: this.settingsForm.humidityLowerLimit,
-          masterSwitch: this.settingsForm.masterSwitch,
-          powerOffSwitch: this.settingsForm.powerOffSwitch,
-          tempSwitch: this.settingsForm.tempSwitch,
-          humiditySwitch: this.settingsForm.humiditySwitch,
-          gasSwitch: this.settingsForm.gasSwitch,
-          dialingMethod: this.settingsForm.dialingMethod,
-          alarmMethod: this.settingsForm.alarmMethod,
-          alarmPhones: this.settingsForm.alarmPhones.filter(phone => phone && phone.trim())
-        }
+          // 构造请求数据
+          const requestData = {
+            deviceName: this.settingsForm.deviceName,
+            deviceNum: this.settingsForm.deviceNum,
+            levelTime: this.settingsForm.levelTime,
+            gasUpperLimit: this.settingsForm.gasUpperLimit,
+            gasLowerLimit: this.settingsForm.gasLowerLimit,
+            tempUpperLimit: this.settingsForm.tempUpperLimit,
+            tempLowerLimit: this.settingsForm.tempLowerLimit,
+            humidityUpperLimit: this.settingsForm.humidityUpperLimit,
+            humidityLowerLimit: this.settingsForm.humidityLowerLimit,
+            masterSwitch: this.settingsForm.masterSwitch,
+            powerOffSwitch: this.settingsForm.powerOffSwitch,
+            tempSwitch: this.settingsForm.tempSwitch,
+            humiditySwitch: this.settingsForm.humiditySwitch,
+            gasSwitch: this.settingsForm.gasSwitch,
+            dialingMethod: this.settingsForm.dialingMethod,
+            alarmMethod: this.settingsForm.alarmMethod,
+            alarmPhones: this.settingsForm.alarmPhones.filter(phone => phone && phone.trim())
+          }
 
-        await updateDeviceSettings(this.settingsForm.id, requestData)
-        this.$message.success('保存成功')
+          await updateDeviceSettings(this.settingsForm.id, requestData)
+          this.$message.success('保存成功')
+        } else {
+          // 新增模式
+          const requestData = {
+            userId: this.settingsForm.userId,
+            deviceNum: this.settingsForm.deviceNum,
+            deviceName: this.settingsForm.deviceName,
+            deviceType: this.settingsForm.deviceType,
+          }
+
+          await bindDevice(requestData)
+          this.$message.success('新增成功')
+        }
+        
         this.settingsDialogVisible = false
         this.getList()
       } catch (error) {
         if (error !== false) {
-          console.error('保存失败:', error)
-          this.$message.error(error.msg || '保存失败')
+          console.error('操作失败:', error)
+          this.$message.error(error.msg || '操作失败')
         }
+      }
+    },
+    // 删除设备
+    async handleDelete(row) {
+      try {
+        await this.$confirm(`确定要删除设备「${row.deviceName}」吗？删除后将无法恢复！`, '警告', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        })
+
+        this.listLoading = true
+        await deleteDevice(row.id)
+        this.$message.success('删除成功')
+        this.getList()
+      } catch (error) {
+        if (error !== 'cancel') {
+          console.error('删除设备失败:', error)
+          this.$message.error(error.msg || '删除设备失败')
+        }
+      } finally {
+        this.listLoading = false
       }
     }
   }
@@ -502,9 +641,20 @@ export default {
 
 <style scoped>
 .filter-container {
-  padding-bottom: 10px;
+  padding-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
 }
+
 .filter-item {
   margin-right: 10px;
+}
+
+.filter-label {
+  margin-right: 10px;
+  font-size: 14px;
+  color: #606266;
+  line-height: 32px;
 }
 </style>
