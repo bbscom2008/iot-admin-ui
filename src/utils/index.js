@@ -133,3 +133,18 @@ export const ROLE_TYPE_LIST = [
   { label: '管理员', value: 10 },
   { label: '员工', value: 11 }
 ];
+
+export const DEVICE_TYPE_LIST = [
+  { label: '报警器', value: 0 },
+  { label: '环控仪', value: 1 },
+  { label: '变频器', value: 2 },
+  { label: '控制器', value: 3 },
+  { label: '称重系统', value: 4 },
+  { label: '温度传感器', value: 5 },
+  { label: '湿度传感器', value: 6 },
+  { label: '气体传感器', value: 7 },
+  { label: '气压传感器', value: 8 },
+  { label: '称重传感器', value: 9 },
+  { label: '变速风扇', value: 10 },
+  { label: '变频器', value: 11 }
+];

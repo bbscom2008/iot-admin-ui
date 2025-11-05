@@ -16,9 +16,7 @@
         class="filter-item"
       >
         <el-option label="全部" :value="null" />
-        <el-option label="鸡舍" :value="0" />
-        <el-option label="猪圈" :value="1" />
-        <el-option label="牛棚" :value="2" />
+        <el-option v-for="opt in deviceTypeList" :key="opt.value" :label="opt.label" :value="opt.value" />
       </el-select>
       <el-button class="filter-item" type="primary" icon="el-icon-search" @click="handleFilter">
         搜索
@@ -109,12 +107,131 @@
       :limit.sync="listQuery.pageSize"
       @pagination="getList"
     />
+
+    <!-- 设备设置对话框 -->
+    <el-dialog title="设备设置" :visible.sync="settingsDialogVisible" width="800px">
+      <el-form ref="settingsForm" :model="settingsForm" :rules="settingsRules" label-width="150px">
+        <!-- 设备基本信息 -->
+        <el-divider content-position="left">设备信息</el-divider>
+        <el-form-item label="设备名称" prop="deviceName">
+          <el-input v-model="settingsForm.deviceName" placeholder="请输入设备名称" />
+        </el-form-item>
+        <el-form-item label="设备编号">
+          <el-input v-model="settingsForm.deviceNum" disabled />
+        </el-form-item>
+        <el-form-item label="阶梯时间（秒）" prop="levelTime">
+          <el-input-number v-model="settingsForm.levelTime" :min="0" :step="1" style="width: 60%;" />
+        </el-form-item>
+
+        <!-- 极值设置 -->
+        <el-divider content-position="left">极值设置</el-divider>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="气体上限(ppm)" prop="gasUpperLimit">
+              <el-input-number v-model="settingsForm.gasUpperLimit" :min="0" style="width: 100%;" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="气体下限(ppm)" prop="gasLowerLimit">
+              <el-input-number v-model="settingsForm.gasLowerLimit" :min="0" style="width: 100%;" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="温度上限(°C)" prop="tempUpperLimit">
+              <el-input-number v-model="settingsForm.tempUpperLimit" :precision="1" :step="0.1" style="width: 100%;" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="温度下限(°C)" prop="tempLowerLimit">
+              <el-input-number v-model="settingsForm.tempLowerLimit" :precision="1" :step="0.1" style="width: 100%;" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="湿度上限(%)" prop="humidityUpperLimit">
+              <el-input-number v-model="settingsForm.humidityUpperLimit" :precision="1" :step="0.1" :min="0" :max="100" style="width: 100%;" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="湿度下限(%)" prop="humidityLowerLimit">
+              <el-input-number v-model="settingsForm.humidityLowerLimit" :precision="1" :step="0.1" :min="0" :max="100" style="width: 100%;" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <!-- 开关设置 -->
+        <el-divider content-position="left">开关设置</el-divider>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="总开关">
+              <el-switch v-model="settingsForm.masterSwitch" :active-value="1" :inactive-value="0" @change="handleMasterSwitchChange" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="断电开关">
+              <el-switch v-model="settingsForm.powerOffSwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="温度开关">
+              <el-switch v-model="settingsForm.tempSwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+            </el-form-item>
+          </el-col>
+          
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="气体开关">
+              <el-switch v-model="settingsForm.gasSwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="湿度开关">
+              <el-switch v-model="settingsForm.humiditySwitch" :active-value="1" :inactive-value="0" @change="handleSubSwitchChange" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <!-- 报警设置 -->
+        <el-divider content-position="left">报警设置</el-divider>
+        <el-form-item label="拨打方式">
+          <el-radio-group v-model="settingsForm.dialingMethod">
+            <el-radio :label="1">同时拨打</el-radio>
+            <el-radio :label="2">依次拨打</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="报警方式">
+          <el-radio-group v-model="settingsForm.alarmMethod">
+            <el-radio :label="1">打电话</el-radio>
+            <el-radio :label="2">发短信</el-radio>
+            <el-radio :label="3">打电话和发短信</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="报警电话">
+          <div v-for="(phone, index) in settingsForm.alarmPhones" :key="index" style="margin-bottom: 10px;">
+            <el-input v-model="settingsForm.alarmPhones[index]" :placeholder="'电话号码' + (index + 1)" style="width: 80%;">
+              <el-button v-if="index === 0" slot="append" icon="el-icon-plus" @click="addPhoneNumber" />
+              <el-button v-if="settingsForm.alarmPhones.length > 1 && index !== 0" slot="append" icon="el-icon-minus" type="danger" @click="removePhoneNumber(index)" />
+            </el-input>
+          </div>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="settingsDialogVisible = false">取 消</el-button>
+        <el-button type="danger" @click="handleResetToDefault">恢复出厂设置</el-button>
+        <el-button type="primary" @click="handleSaveSettings">保 存</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { getDeviceList } from '@/api/device'
+import { getDeviceList, getDeviceDetail, updateDeviceSettings } from '@/api/device'
 import Pagination from '@/components/Pagination'
+import { DEVICE_TYPE_LIST } from '@/utils/index'
 
 export default {
   name: 'DeviceList',
@@ -130,10 +247,52 @@ export default {
         search: '',
         type: null
       },
-      deviceTypeMap: {
-        0: '鸡舍',
-        1: '猪圈',
-        2: '牛棚'
+      deviceTypeList: DEVICE_TYPE_LIST,
+      settingsDialogVisible: false,
+      settingsForm: {
+        id: null,
+        deviceName: '',
+        deviceNum: '',
+        levelTime: 10,
+        gasUpperLimit: 3000,
+        gasLowerLimit: 1000,
+        tempUpperLimit: 38.0,
+        tempLowerLimit: 30.0,
+        humidityUpperLimit: 75.0,
+        humidityLowerLimit: 45.0,
+        masterSwitch: 1,
+        powerOffSwitch: 1,
+        tempSwitch: 1,
+        humiditySwitch: 1,
+        gasSwitch: 1,
+        dialingMethod: 1,
+        alarmMethod: 3,
+        alarmPhones: ['']
+      },
+      defaultSettings: {
+        levelTime: 10,
+        gasUpperLimit: 3000,
+        gasLowerLimit: 1000,
+        tempUpperLimit: 38.0,
+        tempLowerLimit: 30.0,
+        humidityUpperLimit: 75.0,
+        humidityLowerLimit: 45.0,
+        masterSwitch: 1,
+        powerOffSwitch: 1,
+        tempSwitch: 1,
+        humiditySwitch: 1,
+        gasSwitch: 1,
+        dialingMethod: 1,
+        alarmMethod: 3
+      },
+      settingsRules: {
+        deviceName: [
+          { required: true, message: '请输入设备名称', trigger: 'blur' }
+        ],
+        levelTime: [
+          { required: true, message: '请输入阶梯时间', trigger: 'blur' },
+          { type: 'number', min: 0, message: '阶梯时间必须大于等于0', trigger: 'blur' }
+        ]
       }
     }
   },
@@ -175,22 +334,48 @@ export default {
         query: { id: row.id }
       })
     },
-    handleEdit(row) {
-      this.$router.push({
-        path: '/device/settings',
-        query: { id: row.id }
-      })
+    async handleEdit(row) {
+      try {
+        this.listLoading = true
+        const response = await getDeviceDetail(row.id)
+        if (response.code === 200 && response.data) {
+          const detail = response.data
+          this.settingsForm = {
+            id: detail.id,
+            deviceName: detail.deviceName || '',
+            deviceNum: detail.deviceNum || '',
+            levelTime: detail.levelTime !== undefined && detail.levelTime !== null ? detail.levelTime : 10,
+            gasUpperLimit: detail.gasUpperLimit !== undefined && detail.gasUpperLimit !== null ? detail.gasUpperLimit : 3000,
+            gasLowerLimit: detail.gasLowerLimit !== undefined && detail.gasLowerLimit !== null ? detail.gasLowerLimit : 1000,
+            tempUpperLimit: detail.tempUpperLimit !== undefined && detail.tempUpperLimit !== null ? detail.tempUpperLimit : 38.0,
+            tempLowerLimit: detail.tempLowerLimit !== undefined && detail.tempLowerLimit !== null ? detail.tempLowerLimit : 30.0,
+            humidityUpperLimit: detail.humidityUpperLimit !== undefined && detail.humidityUpperLimit !== null ? detail.humidityUpperLimit : 75.0,
+            humidityLowerLimit: detail.humidityLowerLimit !== undefined && detail.humidityLowerLimit !== null ? detail.humidityLowerLimit : 45.0,
+            masterSwitch: detail.masterSwitch !== undefined && detail.masterSwitch !== null ? detail.masterSwitch : 1,
+            powerOffSwitch: detail.powerOffSwitch !== undefined && detail.powerOffSwitch !== null ? detail.powerOffSwitch : 1,
+            tempSwitch: detail.tempSwitch !== undefined && detail.tempSwitch !== null ? detail.tempSwitch : 1,
+            humiditySwitch: detail.humiditySwitch !== undefined && detail.humiditySwitch !== null ? detail.humiditySwitch : 1,
+            gasSwitch: detail.gasSwitch !== undefined && detail.gasSwitch !== null ? detail.gasSwitch : 1,
+            dialingMethod: detail.dialingMethod || 1,
+            alarmMethod: detail.alarmMethod || 3,
+            alarmPhones: (detail.alarmPhones && Array.isArray(detail.alarmPhones) && detail.alarmPhones.length > 0) ? detail.alarmPhones : ['']
+          }
+          this.settingsDialogVisible = true
+        }
+      } catch (error) {
+        console.error('获取设备详情失败:', error)
+        this.$message.error('获取设备详情失败')
+      } finally {
+        this.listLoading = false
+      }
     },
     getDeviceTypeName(type) {
-      return this.deviceTypeMap[type] || '-'
+      const deviceType = this.deviceTypeList.find(item => item.value === type)
+      return deviceType ? deviceType.label : '-'
     },
     getDeviceTypeTagType(type) {
-      const typeMap = {
-        0: 'warning',
-        1: 'success',
-        2: 'danger'
-      }
-      return typeMap[type] || ''
+      const colors = ['warning', 'success', 'danger', 'info', 'primary']
+      return colors[type % colors.length] || ''
     },
     getSignalColor(signal) {
       if (signal >= 80) return '#67C23A'
@@ -201,6 +386,115 @@ export default {
       if (battery >= 60) return '#67C23A'
       if (battery >= 30) return '#E6A23C'
       return '#F56C6C'
+    },
+    // 添加电话号码
+    addPhoneNumber() {
+      this.settingsForm.alarmPhones.push('')
+    },
+    // 删除电话号码
+    removePhoneNumber(index) {
+      if (this.settingsForm.alarmPhones.length > 1) {
+        this.settingsForm.alarmPhones.splice(index, 1)
+      }
+    },
+    // 总开关变化
+    handleMasterSwitchChange(value) {
+      if (value === 0) {
+        // 总开关关闭时，关闭所有子开关
+        this.settingsForm.powerOffSwitch = 0
+        this.settingsForm.tempSwitch = 0
+        this.settingsForm.humiditySwitch = 0
+        this.settingsForm.gasSwitch = 0
+      }
+    },
+    // 子开关变化
+    handleSubSwitchChange() {
+      // 任意子开关打开时，自动打开总开关
+      if (this.settingsForm.powerOffSwitch === 1 || 
+          this.settingsForm.tempSwitch === 1 || 
+          this.settingsForm.humiditySwitch === 1 || 
+          this.settingsForm.gasSwitch === 1) {
+        this.settingsForm.masterSwitch = 1
+      }
+    },
+    // 恢复出厂设置
+    handleResetToDefault() {
+      this.$confirm('确定要恢复出厂设置吗？所有设置将被重置为默认值', '确认恢复', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        Object.assign(this.settingsForm, {
+          ...this.defaultSettings,
+          id: this.settingsForm.id,
+          deviceName: this.settingsForm.deviceName,
+          deviceNum: this.settingsForm.deviceNum,
+          alarmPhones: ['']
+        })
+        this.$message.success('恢复成功')
+      }).catch(() => {})
+    },
+    // 保存设置
+    async handleSaveSettings() {
+      try {
+        await this.$refs.settingsForm.validate()
+        
+        // 校验电话号码格式
+        const phoneReg = /^1[3-9]\d{9}$/
+        const invalidPhones = this.settingsForm.alarmPhones.filter(phone => phone && phone.trim() && !phoneReg.test(phone))
+        if (invalidPhones.length > 0) {
+          this.$message.error('请输入正确的手机号码格式')
+          return
+        }
+
+        // 校验极值范围
+        if (this.settingsForm.gasUpperLimit !== null && this.settingsForm.gasLowerLimit !== null &&
+            this.settingsForm.gasUpperLimit <= this.settingsForm.gasLowerLimit) {
+          this.$message.error('气体上限必须大于气体下限')
+          return
+        }
+        if (this.settingsForm.tempUpperLimit !== null && this.settingsForm.tempLowerLimit !== null &&
+            this.settingsForm.tempUpperLimit <= this.settingsForm.tempLowerLimit) {
+          this.$message.error('温度上限必须大于温度下限')
+          return
+        }
+        if (this.settingsForm.humidityUpperLimit !== null && this.settingsForm.humidityLowerLimit !== null &&
+            this.settingsForm.humidityUpperLimit <= this.settingsForm.humidityLowerLimit) {
+          this.$message.error('湿度上限必须大于湿度下限')
+          return
+        }
+
+        // 构造请求数据
+        const requestData = {
+          deviceName: this.settingsForm.deviceName,
+          deviceNum: this.settingsForm.deviceNum,
+          levelTime: this.settingsForm.levelTime,
+          gasUpperLimit: this.settingsForm.gasUpperLimit,
+          gasLowerLimit: this.settingsForm.gasLowerLimit,
+          tempUpperLimit: this.settingsForm.tempUpperLimit,
+          tempLowerLimit: this.settingsForm.tempLowerLimit,
+          humidityUpperLimit: this.settingsForm.humidityUpperLimit,
+          humidityLowerLimit: this.settingsForm.humidityLowerLimit,
+          masterSwitch: this.settingsForm.masterSwitch,
+          powerOffSwitch: this.settingsForm.powerOffSwitch,
+          tempSwitch: this.settingsForm.tempSwitch,
+          humiditySwitch: this.settingsForm.humiditySwitch,
+          gasSwitch: this.settingsForm.gasSwitch,
+          dialingMethod: this.settingsForm.dialingMethod,
+          alarmMethod: this.settingsForm.alarmMethod,
+          alarmPhones: this.settingsForm.alarmPhones.filter(phone => phone && phone.trim())
+        }
+
+        await updateDeviceSettings(this.settingsForm.id, requestData)
+        this.$message.success('保存成功')
+        this.settingsDialogVisible = false
+        this.getList()
+      } catch (error) {
+        if (error !== false) {
+          console.error('保存失败:', error)
+          this.$message.error(error.msg || '保存失败')
+        }
+      }
     }
   }
 }

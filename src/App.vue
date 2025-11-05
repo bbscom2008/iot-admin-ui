@@ -9,3 +9,11 @@ export default {
   name: 'App'
 }
 </script>
+
+<style>
+
+  .el-dialog__body {
+    padding: 30px 40px;
+  }
+  
+</style>
