@@ -56,9 +56,6 @@
     <el-table v-loading="listLoading" :data="list" border fit highlight-current-row
       style="width: 100%; margin-top: 20px;">
       <el-table-column label="序号" type="index" align="center" width="80">
-        <!-- <template slot-scope="{row}">
-          <span>{{ row.id }}</span>
-        </template> -->
       </el-table-column>
       <el-table-column label="用户名称" align="center" min-width="120">
         <template slot-scope="{row}">
@@ -135,11 +132,10 @@
       <el-form ref="settingsForm" :model="settingsForm" :rules="settingsRules" label-width="150px">
         <!-- 设备基本信息 -->
         <el-divider content-position="left">设备信息</el-divider>
-        <el-form-item label="用户名称" prop="userId">
-          <el-select v-if="!isEdit" v-model="settingsForm.userId" placeholder="请选择用户" filterable style="width: 100%;">
+        <el-form-item label="用户名称">
+          <el-select v-model="settingsForm.userId" placeholder="请选择用户" filterable clearable style="width: 100%;">
             <el-option v-for="user in userList" :key="user.id" :label="user.nikeName" :value="user.id" />
           </el-select>
-          <el-input v-else v-model="settingsForm.userName" disabled />
         </el-form-item>
         <el-form-item label="设备名称" prop="deviceName">
           <el-input v-model="settingsForm.deviceName" placeholder="请输入设备名称" />
@@ -334,9 +330,6 @@ export default {
         alarmMethod: 3
       },
       settingsRules: {
-        userId: [
-          { required: true, message: '请选择用户', trigger: 'change' }
-        ],
         deviceName: [
           { required: true, message: '请输入设备名称', trigger: 'blur' }
         ],
@@ -570,6 +563,7 @@ export default {
 
           // 构造请求数据
           const requestData = {
+            userId: this.settingsForm.userId,
             deviceName: this.settingsForm.deviceName,
             deviceNum: this.settingsForm.deviceNum,
             levelTime: this.settingsForm.levelTime,
