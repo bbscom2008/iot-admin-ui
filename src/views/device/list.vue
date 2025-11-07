@@ -109,14 +109,29 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="250" class-name="small-padding fixed-width">
+      <el-table-column label="查看" align="center"  class-name="small-padding fixed-width">
         <template slot-scope="{row}">
-          <el-button type="primary" size="mini" @click="handleView(row)">
-            查看
+          <el-button type="primary" size="mini" @click="handleViewSensors(row)">
+            传感器
           </el-button>
-          <el-button type="warning" size="mini" @click="handleEdit(row)">
+          <div style="margin: 6px 0;"  >
+            <el-button type="success" size="mini" @click="handleViewMotorFans(row)">
+            风机
+          </el-button>
+          </div>
+          <el-button type="warning" size="mini" @click="handleViewFrequencyMotors(row)">
+            变频器
+          </el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center"  class-name="small-padding fixed-width">
+        <template slot-scope="{row}">
+          
+          <div style="margin-bottom: 6px;" >
+            <el-button type="warning" size="mini" @click="handleEdit(row)">
             设置
           </el-button>
+          </div>
           <el-button type="danger" size="mini" @click="handleDelete(row)">
             删除
           </el-button>
@@ -393,10 +408,33 @@ export default {
       }
       this.getList()
     },
-    handleView(row) {
+    // 查看传感器列表
+    handleViewSensors(row) {
       // 跳转到传感器列表页面，并传递设备名称和设备编号作为查询参数
       this.$router.push({
         path: '/sensor/list',
+        query: { 
+          deviceName: row.deviceName,
+          deviceNum: row.deviceNum
+        }
+      })
+    },
+    // 查看风机列表
+    handleViewMotorFans(row) {
+      // 跳转到风机列表页面，并传递设备名称和设备编号作为查询参数
+      this.$router.push({
+        path: '/motor-fan/list',
+        query: { 
+          deviceName: row.deviceName,
+          deviceNum: row.deviceNum
+        }
+      })
+    },
+    // 查看变频电机列表
+    handleViewFrequencyMotors(row) {
+      // 跳转到变频电机列表页面，并传递设备名称和设备编号作为查询参数
+      this.$router.push({
+        path: '/frequency-motor/list',
         query: { 
           deviceName: row.deviceName,
           deviceNum: row.deviceNum
@@ -593,45 +631,37 @@ export default {
           // 新增模式
           const requestData = {
             userId: this.settingsForm.userId,
-            deviceNum: this.settingsForm.deviceNum,
             deviceName: this.settingsForm.deviceName,
-            deviceType: this.settingsForm.deviceType,
+            deviceNum: this.settingsForm.deviceNum,
+            deviceType: this.settingsForm.deviceType
           }
 
           await bindDevice(requestData)
           this.$message.success('新增成功')
         }
-        
         this.settingsDialogVisible = false
         this.getList()
       } catch (error) {
-        if (error !== false) {
-          console.error('操作失败:', error)
-          this.$message.error(error.msg || '操作失败')
-        }
+        console.error('保存设置失败:', error)
+        this.$message.error(error.msg || '保存设置失败')
       }
     },
     // 删除设备
-    async handleDelete(row) {
-      try {
-        await this.$confirm(`确定要删除设备「${row.deviceName}」吗？删除后将无法恢复！`, '警告', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        })
-
-        this.listLoading = true
-        await deleteDevice(row.id)
-        this.$message.success('删除成功')
-        this.getList()
-      } catch (error) {
-        if (error !== 'cancel') {
+    handleDelete(row) {
+      this.$confirm('确定要删除该设备吗？删除后将无法恢复', '确认删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          await deleteDevice(row.id)
+          this.$message.success('删除成功')
+          this.getList()
+        } catch (error) {
           console.error('删除设备失败:', error)
           this.$message.error(error.msg || '删除设备失败')
         }
-      } finally {
-        this.listLoading = false
-      }
+      }).catch(() => { })
     }
   }
 }

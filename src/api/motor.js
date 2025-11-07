@@ -1,0 +1,60 @@
+import request from '@/utils/request'
+
+// 获取风机列表（关联设备和用户信息）
+export function getMotorFanList(deviceId, params) {
+  if (deviceId) {
+    return request({
+      url: `/motor-fan/list/${deviceId}`,
+      method: 'get'
+    })
+  } else {
+    return request({
+      url: '/motor-fan/list',
+      method: 'get',
+      params: params
+    })
+  }
+}
+
+// 获取风机详情
+export function getMotorFanDetail(id) {
+  return request({
+    url: `/motor-fan/${id}`,
+    method: 'get'
+  })
+}
+
+// 更新风机配置
+export function updateMotorFan(data) {
+  return request({
+    url: '/motor-fan/update',
+    method: 'put',
+    data
+  })
+}
+
+// 获取变频电机列表（关联设备和用户信息）
+export function getFrequencyMotorList(params) {
+  return request({
+    url: '/frequency-motor/list',
+    method: 'get',
+    params: params
+  })
+}
+
+// 获取变频电机详情
+export function getFrequencyMotorDetail(id) {
+  return request({
+    url: `/frequency-motor/${id}`,
+    method: 'get'
+  })
+}
+
+// 更新变频电机配置
+export function updateFrequencyMotor(data) {
+  return request({
+    url: '/frequency-motor/update',
+    method: 'put',
+    data
+  })
+}

@@ -1,0 +1,319 @@
+<template>
+  <div class="app-container">
+    <!-- 搜索条件 -->
+    <div class="filter-container">
+      <div class="filter-item">
+        <span class="filter-label">设备名称</span>
+        <el-input v-model="listQuery.deviceName" placeholder="请输入设备名称" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">设备编号</span>
+        <el-input v-model="listQuery.deviceNum" placeholder="请输入设备编号" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <el-button class="btn-search" type="primary" icon="el-icon-search" @click="handleFilter">
+          搜索
+        </el-button>
+        <el-button class="btn-refresh" type="success" icon="el-icon-refresh" @click="handleRefresh">
+          重置
+        </el-button>
+      </div>
+    </div>
+
+    <!-- 变频电机列表 -->
+    <el-table
+      v-loading="listLoading"
+      :data="list"
+      border
+      fit
+      highlight-current-row
+      style="width: 100%; margin-top: 20px;"
+    >
+      <el-table-column label="序号" type="index" align="center" width="80">
+      </el-table-column>
+      
+      <el-table-column label="用户名称" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.userName || '-' }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="用户手机号" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.userPhone || '-' }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="设备名称" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.deviceName || '-' }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="设备编号" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.deviceNum || '-' }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="变频电机名称" align="center" min-width="120">
+        <template slot-scope="{row}">
+          <span>{{ row.deviceName || '-' }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="运行模式" align="center" width="100">
+        <template slot-scope="{row}">
+          <el-tag :type="row.isAuto === 1 ? 'success' : 'info'">
+            {{ row.isAuto === 1 ? '自动' : '手动' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="控制类型" align="center" width="100">
+        <template slot-scope="{row}">
+          <span>{{ getControlTypeName(row.controlType) }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="当前值" align="center" width="100">
+        <template slot-scope="{row}">
+          <span>{{ row.value || 0 }}</span>
+        </template>
+      </el-table-column>
+      
+      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+        <template slot-scope="{row}">
+          <el-button type="primary" size="mini" @click="handleView(row)">
+            查看
+          </el-button>
+          <el-button type="warning" size="mini" @click="handleEdit(row)">
+            设置
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="listQuery.pageNum"
+      :limit.sync="listQuery.pageSize"
+      @pagination="getList"
+    />
+
+    <!-- 变频电机设置对话框 -->
+    <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="800px">
+      <el-form ref="frequencyForm" :model="currentMotor" label-width="120px">
+        <el-form-item label="变频电机名称">
+          <el-input v-model="currentMotor.deviceName" placeholder="请输入变频电机名称" />
+        </el-form-item>
+        
+        <el-form-item label="运行模式">
+          <el-radio-group v-model="currentMotor.isAuto">
+            <el-radio :label="0">手动</el-radio>
+            <el-radio :label="1">自动</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        
+        <el-form-item label="控制类型">
+          <el-select v-model="currentMotor.controlType" placeholder="请选择控制类型">
+            <el-option label="温控" :value="1" />
+            <el-option label="湿控" :value="2" />
+            <el-option label="气体" :value="3" />
+          </el-select>
+        </el-form-item>
+        
+        <!-- 手动模式 -->
+        <div v-if="currentMotor.isAuto === 0">
+          <el-form-item label="手动转速">
+            <el-input-number v-model="currentMotor.manualSpeed" :precision="1" :step="0.1" />
+          </el-form-item>
+        </div>
+        
+        <!-- 自动模式 -->
+        <div v-if="currentMotor.isAuto === 1">
+          <el-form-item label="保护转速">
+            <el-input-number v-model="currentMotor.protectSpeed" :precision="1" :step="0.1" />
+          </el-form-item>
+          
+          <el-form-item label="运行时间">
+            <el-input-number v-model="currentMotor.runTime" :min="0" />
+            <span>秒</span>
+          </el-form-item>
+          
+          <el-form-item label="暂停时间">
+            <el-input-number v-model="currentMotor.pauseTime" :min="0" />
+            <span>秒</span>
+          </el-form-item>
+          
+          <!-- 根据控制类型显示不同的配置项 -->
+          <!-- 温控 -->
+          <div v-if="currentMotor.controlType === 1">
+            <el-form-item label="温度上限">
+              <el-input-number v-model="currentMotor.tempUpper" :precision="1" :step="0.1" />
+              <span>°C</span>
+            </el-form-item>
+            <el-form-item label="温度下限">
+              <el-input-number v-model="currentMotor.tempLower" :precision="1" :step="0.1" />
+              <span>°C</span>
+            </el-form-item>
+          </div>
+          
+          <!-- 湿控 -->
+          <div v-if="currentMotor.controlType === 2">
+            <el-form-item label="湿度上限">
+              <el-input-number v-model="currentMotor.humidityUpper" :precision="1" :step="0.1" />
+              <span>%</span>
+            </el-form-item>
+            <el-form-item label="湿度下限">
+              <el-input-number v-model="currentMotor.humidityLower" :precision="1" :step="0.1" />
+              <span>%</span>
+            </el-form-item>
+          </div>
+          
+          <!-- 气体 -->
+          <div v-if="currentMotor.controlType === 3">
+            <el-form-item label="气体上限">
+              <el-input-number v-model="currentMotor.gasUpper" :min="0" />
+              <span>ppm</span>
+            </el-form-item>
+            <el-form-item label="气体下限">
+              <el-input-number v-model="currentMotor.gasLower" :min="0" />
+              <span>ppm</span>
+            </el-form-item>
+          </div>
+        </div>
+      </el-form>
+      
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="saveMotorSettings">保 存</el-button>
+      </span>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { getFrequencyMotorList, updateFrequencyMotor } from '@/api/motor'
+import Pagination from '@/components/Pagination'
+
+export default {
+  name: 'FrequencyMotorList',
+  components: { Pagination },
+  data() {
+    return {
+      list: [],
+      total: 0,
+      listLoading: true,
+      listQuery: {
+        pageNum: 1,
+        pageSize: 10,
+        deviceName: '',
+        deviceNum: ''
+      },
+      dialogVisible: false,
+      dialogTitle: '',
+      currentMotor: {},
+      controlTypes: [
+        { value: 1, label: '温控' },
+        { value: 2, label: '湿控' },
+        { value: 3, label: '气体' }
+      ]
+    }
+  },
+  created() {
+    this.getList()
+  },
+  methods: {
+    async getList() {
+      this.listLoading = true
+      try {
+        // 一次性获取所有变频电机数据
+        const response = await getFrequencyMotorList(null, {
+          deviceName: this.listQuery.deviceName,
+          deviceNum: this.listQuery.deviceNum
+        })
+        
+        if (response.code === 200 && response.data) {
+          this.list = response.data
+          this.total = response.data.length
+        }
+      } catch (error) {
+        console.error('获取变频电机列表失败:', error)
+        this.$message.error('获取变频电机列表失败')
+      } finally {
+        this.listLoading = false
+      }
+    },
+    handleFilter() {
+      this.listQuery.pageNum = 1
+      this.getList()
+    },
+    handleRefresh() {
+      this.listQuery = {
+        pageNum: 1,
+        pageSize: 10,
+        deviceName: '',
+        deviceNum: ''
+      }
+      this.getList()
+    },
+    handleView(row) {
+      // 查看变频电机详情
+      this.currentMotor = { ...row }
+      this.dialogTitle = '查看变频电机详情'
+      this.dialogVisible = true
+    },
+    handleEdit(row) {
+      // 编辑变频电机设置
+      this.currentMotor = { ...row }
+      this.dialogTitle = '编辑变频电机设置'
+      this.dialogVisible = true
+    },
+    async saveMotorSettings() {
+      try {
+        // 更新变频电机配置
+        await updateFrequencyMotor(this.currentMotor)
+        
+        this.$message.success('保存成功')
+        this.dialogVisible = false
+        this.getList()
+      } catch (error) {
+        console.error('保存失败:', error)
+        this.$message.error(error.msg || '保存失败')
+      }
+    },
+    getControlTypeName(controlType) {
+      const typeMap = {
+        1: '温控',
+        2: '湿控',
+        3: '气体'
+      }
+      return typeMap[controlType] || '-'
+    }
+  }
+}
+</script>
+
+<style scoped>
+.filter-container {
+  padding-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.filter-item {
+  margin-right: 10px;
+}
+
+.filter-label {
+  margin-right: 10px;
+  font-size: 14px;
+  color: #606266;
+  line-height: 32px;
+}
+</style>

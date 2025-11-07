@@ -104,6 +104,38 @@ export const constantRoutes = [
   },
 
   {
+    path: '/motor-fan',
+    component: Layout,
+    redirect: '/motor-fan/list',
+    name: 'MotorFan',
+    meta: { title: '风机管理', icon: 'el-icon-s-operation' },
+    children: [
+      {
+        path: 'list',
+        name: 'MotorFanList',
+        component: () => import('@/views/motor/list'),
+        meta: { title: '风机列表', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
+    path: '/frequency-motor',
+    component: Layout,
+    redirect: '/frequency-motor/list',
+    name: 'FrequencyMotor',
+    meta: { title: '变频电机管理', icon: 'el-icon-s-tools' },
+    children: [
+      {
+        path: 'list',
+        name: 'FrequencyMotorList',
+        component: () => import('@/views/motor/frequency'),
+        meta: { title: '变频电机列表', icon: 'el-icon-s-tools' }
+      }
+    ]
+  },
+
+  {
     path: '/warning',
     component: Layout,
     redirect: '/warning/list',
