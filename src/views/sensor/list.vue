@@ -51,53 +51,63 @@
     >
       <el-table-column label="序号" type="index" align="center" width="80">
       </el-table-column>
-      <el-table-column label="用户名称" align="center" min-width="120">
+      <el-table-column label="用户名称" align="center" min-width="110" >
         <template slot-scope="{row}">
           <span>{{ row.userName || '-' }}</span>
+          <div> <span>{{ row.userPhone || '-' }}</span></div>
         </template>
       </el-table-column>
-      <el-table-column label="用户手机号" align="center" min-width="120">
+      <!-- <el-table-column label="用户手机号" align="center" >
         <template slot-scope="{row}">
           <span>{{ row.userPhone || '-' }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="设备名称" align="center" min-width="150">
+      </el-table-column> -->
+      <el-table-column label="设备名称" align="center" min-width="110" >
         <template slot-scope="{row}">
           <span>{{ row.deviceName || '-' }}</span>
+          <div><span>{{ row.deviceNum || '-' }}</span></div>
         </template>
       </el-table-column>
-      <el-table-column label="设备编号" align="center" min-width="150">
+      <!-- <el-table-column label="设备编号" align="center" >
         <template slot-scope="{row}">
           <span>{{ row.deviceNum || '-' }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="传感器名称" align="center" min-width="150">
+      </el-table-column> -->
+      <el-table-column label="传感器名称" align="center" min-width="110"  >
         <template slot-scope="{row}">
           <span>{{ row.sensorName }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="传感器编号" align="center" min-width="150">
+      <el-table-column label="传感器编号" align="center" >
         <template slot-scope="{row}">
           <span>{{ row.sensorCode }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="传感器类型" align="center" width="120">
+      <el-table-column label="传感器类型" align="center" >
         <template slot-scope="{row}">
           <el-tag :type="getSensorTypeTagType(row.sensorTypeId)">
             {{ getSensorTypeName(row.sensorTypeId) }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="当前数值" align="center" width="120">
+      <el-table-column label="当前数值" align="center">
         <template slot-scope="{row}">
           <span>{{ row.sensorValue || '-' }}</span>
+          <span> {{ row.unit || '' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="校准值" align="center" width="100">
+      <el-table-column label="校准值" align="center" width="70" >
         <template slot-scope="{row}">
           <span>{{ row.adjustValue || 0 }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="时间" align="center" min-width="160">
+        <template slot-scope="{row}">
+          <div>创建：<span>{{ row.createdAt || '-' }}</span></div>
+          <div>更新：<span>{{ row.updatedAt || '-' }}</span></div>
+        </template>
+      </el-table-column>
+
       <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
@@ -149,6 +159,13 @@ export default {
     }
   },
   created() {
+    // 检查路由参数，如果有设备名称或设备编号则自动填充并搜索
+    if (this.$route.query.deviceName) {
+      this.listQuery.deviceName = this.$route.query.deviceName
+    }
+    if (this.$route.query.deviceNum) {
+      this.listQuery.deviceNum = this.$route.query.deviceNum
+    }
     this.getList()
   },
   methods: {
@@ -196,16 +213,18 @@ export default {
       const typeMap = {
         5: '温度传感器',
         6: '湿度传感器',
-        7: '气体传感器'
+        7: '气体传感器',
+        8: '压强传感器'
       }
       return typeMap[type] || '-'
     },
     getSensorTypeTagType(type) {
       // 根据数据库中的 sensor_type_id 映射标签类型
       const typeMap = {
-        5: 'danger',
+        5: 'success',
         6: 'primary',
-        7: 'warning'
+        7: 'warning',
+        8: 'info',
       }
       return typeMap[type] || ''
     }

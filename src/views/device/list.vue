@@ -394,9 +394,13 @@ export default {
       this.getList()
     },
     handleView(row) {
+      // 跳转到传感器列表页面，并传递设备名称和设备编号作为查询参数
       this.$router.push({
-        path: '/device/detail',
-        query: { id: row.id }
+        path: '/sensor/list',
+        query: { 
+          deviceName: row.deviceName,
+          deviceNum: row.deviceNum
+        }
       })
     },
     // 新增设备
