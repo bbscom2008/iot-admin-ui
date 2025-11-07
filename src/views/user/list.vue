@@ -74,29 +74,29 @@
           <span>{{ row.address || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="养殖类型" align="center" width="100">
+      <el-table-column label="养殖类型" align="center" min-width="100">
         <template slot-scope="{row}">
           <el-tag :type="getBreedTypeTagType(row.breedingType)">
             {{ getBreedTypeName(row.breedingType) }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="角色" align="center" width="100">
+      <el-table-column label="角色" align="center" min-width="100">
         <template slot-scope="{row}">
           <el-tag :type="getRoleTypeTagType(row.role)">
             {{ getRoleTypeName(row.role) }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="注册时间" align="center" width="160">
+      <el-table-column label="注册时间" align="center" min-width="160">
         <template slot-scope="{row}">
           <span>{{ row.createdAt || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="220" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" min-width="260" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
-            查看
+            查看设备
           </el-button>
           <el-button type="warning" size="mini" @click="handleEdit(row)">
             编辑

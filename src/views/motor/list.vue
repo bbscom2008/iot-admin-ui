@@ -54,29 +54,31 @@
       <el-table-column label="序号" type="index" align="center" width="80">
       </el-table-column>
       
-      <el-table-column label="用户名称" align="center" min-width="120">
+      <el-table-column label="用户信息" align="center" min-width="120">
         <template slot-scope="{row}">
-          <span>{{ row.userName || '-' }}</span>
+          <div><span>{{ row.userName || '-' }}</span></div>
+          <div><span>{{ row.userPhone || '-' }}</span></div>
         </template>
       </el-table-column>
       
-      <el-table-column label="用户手机号" align="center" min-width="120">
+      <!-- <el-table-column label="用户手机号" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.userPhone || '-' }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       
-      <el-table-column label="设备名称" align="center" min-width="120">
+      <el-table-column label="设备信息" align="center" min-width="120">
         <template slot-scope="{row}">
-          <span>{{ row.deviceName || '-' }}</span>
+          <div><span>{{ row.deviceName || '-' }}</span></div>
+          <div><span>{{ row.deviceNum || '-' }}</span></div>
         </template>
       </el-table-column>
       
-      <el-table-column label="设备编号" align="center" min-width="120">
+      <!-- <el-table-column label="设备编号" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.deviceNum || '-' }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       
       <el-table-column label="风机名称" align="center" min-width="120">
         <template slot-scope="{row}">
@@ -84,7 +86,7 @@
         </template>
       </el-table-column>
       
-      <el-table-column label="运行状态" align="center" width="100">
+      <el-table-column label="运行状态" align="center" min-width="100">
         <template slot-scope="{row}">
           <el-tag :type="row.isRunning === 1 ? 'success' : 'info'">
             {{ row.isRunning === 1 ? '运行' : '停止' }}
@@ -92,13 +94,13 @@
         </template>
       </el-table-column>
       
-      <el-table-column label="控制模式" align="center" width="100">
+      <el-table-column label="控制模式" align="center" min-width="100">
         <template slot-scope="{row}">
           <span>{{ getControlModeName(row.controlMode) }}</span>
         </template>
       </el-table-column>
       
-      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" min-width="200" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
             查看

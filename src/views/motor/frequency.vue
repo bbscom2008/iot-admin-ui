@@ -3,6 +3,16 @@
     <!-- 搜索条件 -->
     <div class="filter-container">
       <div class="filter-item">
+        <span class="filter-label">用户名称</span>
+        <el-input v-model="listQuery.userName" placeholder="请输入用户名称" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">用户手机号</span>
+        <el-input v-model="listQuery.userPhone" placeholder="请输入用户手机号" style="width: 200px;" clearable />
+      </div>
+
+      <div class="filter-item">
         <span class="filter-label">设备名称</span>
         <el-input v-model="listQuery.deviceName" placeholder="请输入设备名称" style="width: 200px;" clearable />
       </div>
@@ -34,29 +44,31 @@
       <el-table-column label="序号" type="index" align="center" width="80">
       </el-table-column>
       
-      <el-table-column label="用户名称" align="center" min-width="120">
+      <el-table-column label="用户信息" align="center" min-width="120">
         <template slot-scope="{row}">
-          <span>{{ row.userName || '-' }}</span>
+          <div><span>{{ row.userName || '-' }}</span></div>
+          <div><span>{{ row.userPhone || '-' }}</span></div>
         </template>
       </el-table-column>
       
-      <el-table-column label="用户手机号" align="center" min-width="120">
+      <!-- <el-table-column label="用户手机号" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.userPhone || '-' }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       
       <el-table-column label="设备名称" align="center" min-width="120">
         <template slot-scope="{row}">
-          <span>{{ row.deviceName || '-' }}</span>
+          <div><span>{{ row.deviceName || '-' }}</span></div>
+          <div><span>{{ row.deviceNum || '-' }}</span></div>
         </template>
       </el-table-column>
       
-      <el-table-column label="设备编号" align="center" min-width="120">
+      <!-- <el-table-column label="设备编号" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.deviceNum || '-' }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       
       <el-table-column label="变频电机名称" align="center" min-width="120">
         <template slot-scope="{row}">
@@ -64,7 +76,7 @@
         </template>
       </el-table-column>
       
-      <el-table-column label="运行模式" align="center" width="100">
+      <el-table-column label="运行模式" align="center" min-width="100">
         <template slot-scope="{row}">
           <el-tag :type="row.isAuto === 1 ? 'success' : 'info'">
             {{ row.isAuto === 1 ? '自动' : '手动' }}
@@ -72,19 +84,19 @@
         </template>
       </el-table-column>
       
-      <el-table-column label="控制类型" align="center" width="100">
+      <el-table-column label="控制类型" align="center" min-width="100">
         <template slot-scope="{row}">
           <span>{{ getControlTypeName(row.controlType) }}</span>
         </template>
       </el-table-column>
       
-      <el-table-column label="当前值" align="center" width="100">
+      <el-table-column label="当前值" align="center" min-width="100">
         <template slot-scope="{row}">
           <span>{{ row.value || 0 }}</span>
         </template>
       </el-table-column>
       
-      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" min-width="200" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
             查看
@@ -211,6 +223,8 @@ export default {
       listQuery: {
         pageNum: 1,
         pageSize: 10,
+        userName: '',
+        userPhone: '',
         deviceName: '',
         deviceNum: ''
       },
@@ -225,6 +239,13 @@ export default {
     }
   },
   created() {
+    // 检查路由参数，如果有设备名称或设备编号则自动填充并搜索
+    if (this.$route.query.deviceName) {
+      this.listQuery.deviceName = this.$route.query.deviceName
+    }
+    if (this.$route.query.deviceNum) {
+      this.listQuery.deviceNum = this.$route.query.deviceNum
+    }
     this.getList()
   },
   methods: {
@@ -232,7 +253,9 @@ export default {
       this.listLoading = true
       try {
         // 一次性获取所有变频电机数据
-        const response = await getFrequencyMotorList(null, {
+        const response = await getFrequencyMotorList({
+          userName: this.listQuery.userName,
+          userPhone: this.listQuery.userPhone,
           deviceName: this.listQuery.deviceName,
           deviceNum: this.listQuery.deviceNum
         })
@@ -256,6 +279,8 @@ export default {
       this.listQuery = {
         pageNum: 1,
         pageSize: 10,
+        userName: '',
+        userPhone: '',
         deviceName: '',
         deviceNum: ''
       }
