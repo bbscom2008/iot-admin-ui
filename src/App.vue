@@ -15,5 +15,9 @@ export default {
   .el-dialog__body {
     padding: 30px 40px;
   }
+
+  input[readonly]{
+    border: 1px solid transparent;
+  }
   
 </style>

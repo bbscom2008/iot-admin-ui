@@ -108,10 +108,13 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
           <el-button type="primary" size="mini" @click="handleView(row)">
             查看数据
+          </el-button>
+          <el-button type="warning" size="mini" @click="handleSetting(row)">
+            设置
           </el-button>
         </template>
       </el-table-column>
@@ -124,11 +127,56 @@
       :limit.sync="listQuery.pageSize"
       @pagination="getList"
     />
+
+    <!-- 传感器设置对话框 -->
+    <el-dialog :title="dialogTitle" :visible.sync="settingDialogVisible" width="600px">
+      <el-form ref="sensorForm" :model="currentSensor" label-width="120px">
+        <el-form-item label="传感器名称">
+          <el-input v-model="currentSensor.sensorName" placeholder="请输入传感器名称" />
+        </el-form-item>
+        
+        <el-form-item label="传感器编码">
+          <el-input v-model="currentSensor.sensorCode" placeholder="请输入传感器编码" />
+        </el-form-item>
+        
+        <el-form-item label="所属设备">
+          <el-input v-model="currentSensor.deviceName" readonly   />
+        </el-form-item>
+        
+        <el-form-item label="当前值">
+          <el-input :value="`${currentSensor.sensorValue || '--'}${currentSensor.unit || ''}`" readonly />
+        </el-form-item>
+        
+        <el-form-item label="校正值">
+          <el-input-number 
+            v-model="currentSensor.adjustValue" 
+            :precision="2" 
+            :step="0.1" 
+            :min="-1024" 
+            :max="1024" 
+            controls-position="right" 
+            style="width: 100%" />
+        </el-form-item>
+        
+        <el-form-item label="创建时间">
+          <el-input :value="currentSensor.createdAt" readonly />
+        </el-form-item>
+        
+        <el-form-item label="更新时间">
+          <el-input :value="currentSensor.updatedAt" readonly />
+        </el-form-item>
+      </el-form>
+      
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="settingDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="handleSaveSetting">保 存</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { getSensorList } from '@/api/sensor'
+import { getSensorList, updateSensor } from '@/api/sensor'
 import { getDeviceList } from '@/api/device'
 import Pagination from '@/components/Pagination'
 
@@ -151,6 +199,9 @@ export default {
         sensorName: '',
         sensorCode: ''
       },
+      settingDialogVisible: false,
+      dialogTitle: '',
+      currentSensor: {},
       sensorTypeMap: {
         5: '温度传感器',
         6: '湿度传感器',
@@ -207,6 +258,49 @@ export default {
         path: '/sensor/data',
         query: { sensorId: row.id }
       })
+    },
+    // 处理设置按钮点击
+    handleSetting(row) {
+      this.currentSensor = { ...row }
+      this.dialogTitle = '传感器设置'
+      this.settingDialogVisible = true
+    },
+    // 保存传感器设置
+    async handleSaveSetting() {
+      try {
+        // 验证必填字段
+        if (!this.currentSensor.sensorName || !this.currentSensor.sensorName.trim()) {
+          this.$message.error('请输入传感器名称')
+          return
+        }
+        
+        if (!this.currentSensor.sensorCode || !this.currentSensor.sensorCode.trim()) {
+          this.$message.error('请输入传感器编码')
+          return
+        }
+        
+        // 验证校正值范围
+        const adjustValue = parseFloat(this.currentSensor.adjustValue)
+        if (isNaN(adjustValue) || adjustValue < -1024 || adjustValue > 1024) {
+          this.$message.error('校正值必须在 -1024 到 1024 之间')
+          return
+        }
+        
+        // 发送更新请求
+        await updateSensor(this.currentSensor.id, {
+          id: this.currentSensor.id,
+          sensorName: this.currentSensor.sensorName.trim(),
+          sensorCode: this.currentSensor.sensorCode.trim(),
+          adjustValue: adjustValue
+        })
+        
+        this.$message.success('保存成功')
+        this.settingDialogVisible = false
+        this.getList()
+      } catch (error) {
+        console.error('保存失败:', error)
+        this.$message.error(error.msg || '保存失败')
+      }
     },
     getSensorTypeName(type) {
       // 根据数据库中的 sensor_type_id 映射名称
