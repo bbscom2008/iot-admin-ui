@@ -77,7 +77,7 @@
       <el-table-column label="设备信息" align="center" min-width="120">
         <template slot-scope="{row}">
           <div><span>{{ row.deviceName || '-' }}</span></div>
-          <div><span>{{ row.deviceNum || '-' }}</span></div>
+          <div><span>{{ row.fanCode || '-' }}</span></div>
         </template>
       </el-table-column>
 
@@ -354,9 +354,9 @@
     <!-- 新增风机对话框 -->
     <el-dialog title="新增风机" :visible.sync="addDialogVisible" width="600px">
       <el-form ref="addMotorForm" :model="newMotor" :rules="addMotorRules" label-width="120px">
-        <el-form-item label="所属设备" prop="deviceId">
+        <el-form-item label="所属设备" prop="parentId">
           <el-select
-            v-model="newMotor.deviceId"
+            v-model="newMotor.parentId"
             placeholder="请选择设备"
             filterable clearable
             style="width: 100%;"
@@ -367,6 +367,10 @@
               :label="`${device.deviceName} (${device.deviceNum})`"
               :value="device.id" />
           </el-select>
+        </el-form-item>
+
+        <el-form-item label="风机编码" prop="fanCode">
+          <el-input v-model="newMotor.fanCode" placeholder="请输入风机编码" />
         </el-form-item>
 
         <el-form-item label="风机名称" prop="fanName">
@@ -438,8 +442,8 @@ export default {
       dialogTitle: '',
       currentMotor: {},
       newMotor: {
-        deviceId: null,
-        deviceNum: '',
+        parentId: null,
+        fanCode: '',
         fanName: '',
         isRunning: 0,
         controlMode: 1,
@@ -455,8 +459,11 @@ export default {
         { value: 5, label: '定时' }
       ],
       addMotorRules: {
-        deviceId: [
+        parentId: [
           { required: true, message: '请选择设备', trigger: 'change' }
+        ],
+        fanCode: [
+          { required: true, message: '请输入风机编码', trigger: 'blur' }
         ],
         fanName: [
           { required: true, message: '请输入风机名称', trigger: 'blur' }
@@ -615,8 +622,8 @@ export default {
     // 处理新增按钮点击
     handleAdd() {
       this.newMotor = {
-        deviceId: null,
-        deviceNum: '',
+        parentId: null,
+        fanCode: '',
         fanName: '',
         isRunning: 0,
         controlMode: 1,
@@ -624,14 +631,10 @@ export default {
       }
       this.addDialogVisible = true
     },
-    // 处理设备选择变化
-    handleDeviceChange(deviceId) {
-      const device = this.deviceList.find(d => d.id === deviceId)
-      if (device) {
-        this.newMotor.deviceNum = device.deviceNum
-      } else {
-        this.newMotor.deviceNum = ''
-      }
+    // 处理设备选择变化（可选：自动填充风机编码）
+    handleDeviceChange(parentId) {
+      // 可以根据需要自动生成或填充风机编码
+      // 这里保留方法，但不再自动填充，让用户手动输入
     },
     // 保存新增风机
     async handleSaveAdd() {
@@ -639,16 +642,10 @@ export default {
         // 表单验证
         await this.$refs.addMotorForm.validate()
 
-        // 验证设备编号
-        if (!this.newMotor.deviceNum || !this.newMotor.deviceNum.trim()) {
-          this.$message.error('请选择设备')
-          return
-        }
-
         // 发送新增请求
         await addMotorFan({
-          deviceId: this.newMotor.deviceId,
-          deviceNum: this.newMotor.deviceNum.trim(),
+          parentId: this.newMotor.parentId,
+          fanCode: this.newMotor.fanCode.trim(),
           fanName: this.newMotor.fanName.trim(),
           isRunning: this.newMotor.isRunning,
           controlMode: this.newMotor.controlMode,

@@ -1,10 +1,10 @@
 import request from '@/utils/request'
 
 // 获取风机列表（关联设备和用户信息）
-export function getMotorFanList(deviceId, params) {
-  if (deviceId) {
+export function getMotorFanList(parentId, params) {
+  if (parentId) {
     return request({
-      url: `/motor-fan/list/${deviceId}`,
+      url: `/motor-fan/list/${parentId}`,
       method: 'get'
     })
   } else {
