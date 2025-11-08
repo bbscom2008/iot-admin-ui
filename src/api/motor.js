@@ -24,12 +24,29 @@ export function getMotorFanDetail(id) {
   })
 }
 
+// 新增风机
+export function addMotorFan(data) {
+  return request({
+    url: '/motor-fan',
+    method: 'post',
+    data
+  })
+}
+
 // 更新风机配置
 export function updateMotorFan(data) {
   return request({
     url: '/motor-fan/update',
     method: 'put',
     data
+  })
+}
+
+// 删除风机
+export function deleteMotorFan(id) {
+  return request({
+    url: `/motor-fan/${id}`,
+    method: 'delete'
   })
 }
 

@@ -42,6 +42,13 @@
       </div>
     </div>
 
+    <!-- 新增风机按钮 -->
+    <div style="margin-bottom: 10px;">
+      <el-button type="primary" icon="el-icon-plus" @click="handleAdd">
+        新增风机
+      </el-button>
+    </div>
+
     <!-- 风机列表 -->
     <el-table
       v-loading="listLoading"
@@ -53,39 +60,39 @@
     >
       <el-table-column label="序号" type="index" align="center" width="80">
       </el-table-column>
-      
+
       <el-table-column label="用户信息" align="center" min-width="120">
         <template slot-scope="{row}">
           <div><span>{{ row.userName || '-' }}</span></div>
           <div><span>{{ row.userPhone || '-' }}</span></div>
         </template>
       </el-table-column>
-      
+
       <!-- <el-table-column label="用户手机号" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.userPhone || '-' }}</span>
         </template>
       </el-table-column> -->
-      
+
       <el-table-column label="设备信息" align="center" min-width="120">
         <template slot-scope="{row}">
           <div><span>{{ row.deviceName || '-' }}</span></div>
           <div><span>{{ row.deviceNum || '-' }}</span></div>
         </template>
       </el-table-column>
-      
+
       <!-- <el-table-column label="设备编号" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.deviceNum || '-' }}</span>
         </template>
       </el-table-column> -->
-      
+
       <el-table-column label="风机名称" align="center" min-width="120">
         <template slot-scope="{row}">
           <span>{{ row.fanName || '-' }}</span>
         </template>
       </el-table-column>
-      
+
       <el-table-column label="运行状态" align="center" min-width="100">
         <template slot-scope="{row}">
           <el-tag :type="row.isRunning === 1 ? 'success' : 'info'">
@@ -93,20 +100,20 @@
           </el-tag>
         </template>
       </el-table-column>
-      
+
       <el-table-column label="控制模式" align="center" min-width="100">
         <template slot-scope="{row}">
           <span>{{ getControlModeName(row.controlMode) }}</span>
         </template>
       </el-table-column>
-      
-      <el-table-column label="操作" align="center" min-width="200" class-name="small-padding fixed-width">
+
+      <el-table-column label="操作" align="center" min-width="250" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
-          <el-button type="primary" size="mini" @click="handleView(row)">
-            查看
-          </el-button>
           <el-button type="warning" size="mini" @click="handleEdit(row)">
             设置
+          </el-button>
+          <el-button type="danger" size="mini" @click="handleDelete(row)">
+            删除
           </el-button>
         </template>
       </el-table-column>
@@ -126,17 +133,17 @@
         <el-form-item label="风机名称">
           <el-input v-model="currentMotor.fanName" placeholder="请输入风机名称" />
         </el-form-item>
-        
+
         <el-form-item label="控制模式">
           <el-select v-model="currentMotor.controlMode" placeholder="请选择控制模式">
-            <el-option 
-              v-for="mode in controlModes" 
-              :key="mode.value" 
-              :label="mode.label" 
+            <el-option
+              v-for="mode in controlModes"
+              :key="mode.value"
+              :label="mode.label"
               :value="mode.value" />
           </el-select>
         </el-form-item>
-        
+
         <el-form-item label="自动模式">
           <el-select v-model="currentMotor.autoMode" placeholder="请选择自动模式">
             <el-option label="自动" :value="1" />
@@ -144,7 +151,7 @@
             <el-option label="关" :value="3" />
           </el-select>
         </el-form-item>
-        
+
         <el-form-item label="运行状态">
           <el-switch
             v-model="currentMotor.isRunning"
@@ -154,7 +161,7 @@
             inactive-text="停止">
           </el-switch>
         </el-form-item>
-        
+
         <!-- 根据控制模式显示不同的配置项 -->
         <!-- 温控模式 -->
         <div v-if="currentMotor.controlMode === 1">
@@ -175,7 +182,7 @@
             <span>秒</span>
           </el-form-item>
         </div>
-        
+
         <!-- 循环模式 -->
         <div v-if="currentMotor.controlMode === 2">
           <el-form-item label="启动温度">
@@ -195,7 +202,7 @@
             <span>秒</span>
           </el-form-item>
         </div>
-        
+
         <!-- 湿控模式 -->
         <div v-if="currentMotor.controlMode === 3">
           <el-form-item label="湿度上限">
@@ -215,7 +222,7 @@
             <span>秒</span>
           </el-form-item>
         </div>
-        
+
         <!-- 气体模式 -->
         <div v-if="currentMotor.controlMode === 4">
           <el-form-item label="气体上限">
@@ -235,7 +242,7 @@
             <span>秒</span>
           </el-form-item>
         </div>
-        
+
         <!-- 定时模式 -->
         <div v-if="currentMotor.controlMode === 5">
           <el-tabs v-model="activeTimerTab" type="card">
@@ -270,7 +277,7 @@
                 <span>°C</span>
               </el-form-item>
             </el-tab-pane>
-            
+
             <el-tab-pane label="定时2" name="timer2">
               <el-form-item label="定时2开关">
                 <el-switch
@@ -302,7 +309,7 @@
                 <span>°C</span>
               </el-form-item>
             </el-tab-pane>
-            
+
             <el-tab-pane label="定时3" name="timer3">
               <el-form-item label="定时3开关">
                 <el-switch
@@ -337,17 +344,75 @@
           </el-tabs>
         </div>
       </el-form>
-      
+
       <span slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取 消</el-button>
         <el-button type="primary" @click="saveMotorSettings">保 存</el-button>
+      </span>
+    </el-dialog>
+
+    <!-- 新增风机对话框 -->
+    <el-dialog title="新增风机" :visible.sync="addDialogVisible" width="600px">
+      <el-form ref="addMotorForm" :model="newMotor" :rules="addMotorRules" label-width="120px">
+        <el-form-item label="所属设备" prop="deviceId">
+          <el-select
+            v-model="newMotor.deviceId"
+            placeholder="请选择设备"
+            filterable clearable
+            style="width: 100%;"
+            @change="handleDeviceChange">
+            <el-option
+              v-for="device in deviceList"
+              :key="device.id"
+              :label="`${device.deviceName} (${device.deviceNum})`"
+              :value="device.id" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="风机名称" prop="fanName">
+          <el-input v-model="newMotor.fanName" placeholder="请输入风机名称" />
+        </el-form-item>
+
+        <el-form-item label="控制模式">
+          <el-select v-model="newMotor.controlMode" placeholder="请选择控制模式" style="width: 100%;">
+            <el-option
+              v-for="mode in controlModes"
+              :key="mode.value"
+              :label="mode.label"
+              :value="mode.value" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="自动模式">
+          <el-select v-model="newMotor.autoMode" placeholder="请选择自动模式" style="width: 100%;">
+            <el-option label="自动" :value="1" />
+            <el-option label="开" :value="2" />
+            <el-option label="关" :value="3" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="运行状态">
+          <el-switch
+            v-model="newMotor.isRunning"
+            :active-value="1"
+            :inactive-value="0"
+            active-text="运行"
+            inactive-text="停止">
+          </el-switch>
+        </el-form-item>
+      </el-form>
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="addDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="handleSaveAdd">确 定</el-button>
       </span>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { getMotorFanList, updateMotorFan } from '@/api/motor'
+import { getMotorFanList, updateMotorFan, addMotorFan, deleteMotorFan } from '@/api/motor'
+import { getDeviceList } from '@/api/device'
 import Pagination from '@/components/Pagination'
 
 export default {
@@ -369,8 +434,18 @@ export default {
         fanNum: '' // 风机编号，对应设备编号
       },
       dialogVisible: false,
+      addDialogVisible: false,
       dialogTitle: '',
       currentMotor: {},
+      newMotor: {
+        deviceId: null,
+        deviceNum: '',
+        fanName: '',
+        isRunning: 0,
+        controlMode: 1,
+        autoMode: 1
+      },
+      deviceList: [],
       activeTimerTab: 'timer1',
       controlModes: [
         { value: 1, label: '温控' },
@@ -378,7 +453,15 @@ export default {
         { value: 3, label: '湿控' },
         { value: 4, label: '气体' },
         { value: 5, label: '定时' }
-      ]
+      ],
+      addMotorRules: {
+        deviceId: [
+          { required: true, message: '请选择设备', trigger: 'change' }
+        ],
+        fanName: [
+          { required: true, message: '请输入风机名称', trigger: 'blur' }
+        ]
+      }
     }
   },
   computed: {
@@ -440,6 +523,7 @@ export default {
       this.listQuery.deviceNum = this.$route.query.deviceNum
     }
     this.getList()
+    this.getDeviceList()
   },
   methods: {
     async getList() {
@@ -453,7 +537,7 @@ export default {
           deviceNum: this.listQuery.deviceNum,
           fanName: this.listQuery.fanName
         })
-        
+
         if (response.code === 200 && response.data) {
           this.list = response.data
           this.total = response.data.length
@@ -482,12 +566,7 @@ export default {
       }
       this.getList()
     },
-    handleView(row) {
-      // 查看风机详情
-      this.currentMotor = { ...row }
-      this.dialogTitle = '查看风机详情'
-      this.dialogVisible = true
-    },
+
     handleEdit(row) {
       // 编辑风机设置
       this.currentMotor = { ...row }
@@ -498,7 +577,7 @@ export default {
       try {
         // 更新风机配置
         await updateMotorFan(this.currentMotor)
-        
+
         this.$message.success('保存成功')
         this.dialogVisible = false
         this.getList()
@@ -522,10 +601,88 @@ export default {
       const hours = date.getHours().toString().padStart(2, '0')
       const minutes = date.getMinutes().toString().padStart(2, '0')
       return `${hours}:${minutes}`
-    }
-  }
-}
-</script>
+    },
+    async getDeviceList() {
+      try {
+        const response = await getDeviceList({ pageNum: 1, pageSize: 1000 })
+        if (response.code === 200 && response.data) {
+          this.deviceList = response.data.list || []
+        }
+      } catch (error) {
+        console.error('获取设备列表失败:', error)
+      }
+    },
+    // 处理新增按钮点击
+    handleAdd() {
+      this.newMotor = {
+        deviceId: null,
+        deviceNum: '',
+        fanName: '',
+        isRunning: 0,
+        controlMode: 1,
+        autoMode: 1
+      }
+      this.addDialogVisible = true
+    },
+    // 处理设备选择变化
+    handleDeviceChange(deviceId) {
+      const device = this.deviceList.find(d => d.id === deviceId)
+      if (device) {
+        this.newMotor.deviceNum = device.deviceNum
+      } else {
+        this.newMotor.deviceNum = ''
+      }
+    },
+    // 保存新增风机
+    async handleSaveAdd() {
+      try {
+        // 表单验证
+        await this.$refs.addMotorForm.validate()
+
+        // 验证设备编号
+        if (!this.newMotor.deviceNum || !this.newMotor.deviceNum.trim()) {
+          this.$message.error('请选择设备')
+          return
+        }
+
+        // 发送新增请求
+        await addMotorFan({
+          deviceId: this.newMotor.deviceId,
+          deviceNum: this.newMotor.deviceNum.trim(),
+          fanName: this.newMotor.fanName.trim(),
+          isRunning: this.newMotor.isRunning,
+          controlMode: this.newMotor.controlMode,
+          autoMode: this.newMotor.autoMode
+        })
+
+        this.$message.success('新增成功')
+        this.addDialogVisible = false
+        this.getList()
+      } catch (error) {
+        console.error('新增失败:', error)
+         this.$message.error(error.msg || '新增失败')
+       }
+     },
+     // 删除风机
+     handleDelete(row) {
+       this.$confirm('确定要删除该风机吗？删除后将无法恢复', '确认删除', {
+         confirmButtonText: '确定',
+         cancelButtonText: '取消',
+         type: 'warning'
+       }).then(async () => {
+         try {
+           await deleteMotorFan(row.id)
+           this.$message.success('删除成功')
+           this.getList()
+         } catch (error) {
+           console.error('删除风机失败:', error)
+           this.$message.error(error.msg || '删除风机失败')
+         }
+       }).catch(() => { })
+     }
+   }
+ }
+ </script>
 
 <style scoped>
 .filter-container {

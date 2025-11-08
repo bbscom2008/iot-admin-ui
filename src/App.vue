@@ -16,8 +16,8 @@ export default {
     padding: 30px 40px;
   }
 
-  input[readonly]{
+  /* input[readonly]{
     border: 1px solid transparent;
-  }
-  
+  } */
+
 </style>
