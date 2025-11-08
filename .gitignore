@@ -14,3 +14,8 @@ tests/**/coverage/
 *.ntvs*
 *.njsproj
 *.sln
+
+# Environment variables
+.env
+.env.local
+.env.*.local

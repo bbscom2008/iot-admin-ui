@@ -3,7 +3,7 @@
     <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
 
       <div class="title-container">
-        <h3 class="title">养殖场管理系统</h3>
+        <h3 class="title">数字空间智能管理系统</h3>
       </div>
 
       <el-form-item prop="username">
@@ -71,8 +71,8 @@ export default {
     }
     return {
       loginForm: {
-        username: '',
-        password: ''
+        username: '13800138000',
+        password: '123456'
       },
       loginRules: {
         username: [{ required: true, trigger: 'blur', validator: validateUsername }],
