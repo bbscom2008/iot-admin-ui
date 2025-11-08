@@ -67,11 +67,28 @@ export function getFrequencyMotorDetail(id) {
   })
 }
 
+// 新增变频电机
+export function addFrequencyMotor(data) {
+  return request({
+    url: '/frequency-motor',
+    method: 'post',
+    data
+  })
+}
+
 // 更新变频电机配置
 export function updateFrequencyMotor(data) {
   return request({
     url: '/frequency-motor/update',
     method: 'put',
     data
+  })
+}
+
+// 删除变频电机
+export function deleteFrequencyMotor(id) {
+  return request({
+    url: `/frequency-motor/${id}`,
+    method: 'delete'
   })
 }
