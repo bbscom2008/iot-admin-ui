@@ -41,6 +41,13 @@
       </div>
     </div>
 
+    <!-- 新增传感器按钮 -->
+    <div style="margin-bottom: 10px;">
+      <el-button type="primary" icon="el-icon-plus" @click="handleAdd">
+        新增传感器
+      </el-button>
+    </div>
+
     <el-table
       v-loading="listLoading"
       :data="list"
@@ -108,13 +115,16 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="250" class-name="small-padding fixed-width">
         <template slot-scope="{row}">
-          <el-button type="primary" size="mini" @click="handleView(row)">
+          <!-- <el-button type="primary" size="mini" @click="handleView(row)">
             查看数据
-          </el-button>
+          </el-button> -->
           <el-button type="warning" size="mini" @click="handleSetting(row)">
             设置
+          </el-button>
+          <el-button type="danger" size="mini" @click="handleDelete(row)">
+            删除
           </el-button>
         </template>
       </el-table-column>
@@ -134,49 +144,86 @@
         <el-form-item label="传感器名称">
           <el-input v-model="currentSensor.sensorName" placeholder="请输入传感器名称" />
         </el-form-item>
-        
+
         <el-form-item label="传感器编码">
           <el-input v-model="currentSensor.sensorCode" placeholder="请输入传感器编码" />
         </el-form-item>
-        
+
         <el-form-item label="所属设备">
           <el-input v-model="currentSensor.deviceName" readonly   />
         </el-form-item>
-        
+
         <el-form-item label="当前值">
           <el-input :value="`${currentSensor.sensorValue || '--'}${currentSensor.unit || ''}`" readonly />
         </el-form-item>
-        
+
         <el-form-item label="校正值">
-          <el-input-number 
-            v-model="currentSensor.adjustValue" 
-            :precision="2" 
-            :step="0.1" 
-            :min="-1024" 
-            :max="1024" 
-            controls-position="right" 
+          <el-input-number
+            v-model="currentSensor.adjustValue"
+            :precision="2"
+            :step="0.1"
+            :min="-1024"
+            :max="1024"
+            controls-position="right"
             style="width: 100%" />
         </el-form-item>
-        
+
         <el-form-item label="创建时间">
           <el-input :value="currentSensor.createdAt" readonly />
         </el-form-item>
-        
+
         <el-form-item label="更新时间">
           <el-input :value="currentSensor.updatedAt" readonly />
         </el-form-item>
       </el-form>
-      
+
       <span slot="footer" class="dialog-footer">
         <el-button @click="settingDialogVisible = false">取 消</el-button>
         <el-button type="primary" @click="handleSaveSetting">保 存</el-button>
+      </span>
+    </el-dialog>
+
+    <!-- 新增传感器对话框 -->
+    <el-dialog title="新增传感器" :visible.sync="addDialogVisible" width="600px">
+      <el-form ref="addSensorForm" :model="newSensor" :rules="addSensorRules" label-width="120px">
+        <el-form-item label="所属设备" prop="parentId">
+          <el-select v-model="newSensor.parentId" placeholder="请选择设备" filterable clearable style="width: 100%;">
+            <el-option
+              v-for="device in deviceList"
+              :key="device.id"
+              :label="`${device.deviceName} (${device.deviceNum})`"
+              :value="device.id" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="传感器类型" prop="sensorTypeId">
+          <el-select v-model="newSensor.sensorTypeId" placeholder="请选择传感器类型" style="width: 100%;">
+            <el-option label="温度传感器" :value="5" />
+            <el-option label="湿度传感器" :value="6" />
+            <el-option label="气体传感器" :value="7" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="传感器名称" prop="sensorName">
+          <el-input v-model="newSensor.sensorName" placeholder="请输入传感器名称" />
+        </el-form-item>
+
+        <el-form-item label="传感器编码">
+          <el-input v-model="newSensor.sensorCode" placeholder="请输入传感器编码（可选，不填则系统自动生成）" />
+          <div class="hint">可手动输入传感器编码，不填则系统将根据传感器类型自动生成</div>
+        </el-form-item>
+      </el-form>
+
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="addDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="handleSaveAdd">确 定</el-button>
       </span>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { getSensorList, updateSensor } from '@/api/sensor'
+import { getSensorList, updateSensor, addSensor, deleteSensor } from '@/api/sensor'
 import { getDeviceList } from '@/api/device'
 import Pagination from '@/components/Pagination'
 
@@ -200,8 +247,27 @@ export default {
         sensorCode: ''
       },
       settingDialogVisible: false,
+      addDialogVisible: false,
       dialogTitle: '',
       currentSensor: {},
+      newSensor: {
+        parentId: null,
+        sensorTypeId: 5, // 默认选择温度传感器
+        sensorName: '',
+        sensorCode: ''
+      },
+      deviceList: [],
+      addSensorRules: {
+        parentId: [
+          { required: true, message: '请选择设备', trigger: 'change' }
+        ],
+        sensorTypeId: [
+          { required: true, message: '请选择传感器类型', trigger: 'change' }
+        ],
+        sensorName: [
+          { required: true, message: '请输入传感器名称', trigger: 'blur' }
+        ]
+      },
       sensorTypeMap: {
         5: '温度传感器',
         6: '湿度传感器',
@@ -218,6 +284,7 @@ export default {
       this.listQuery.deviceNum = this.$route.query.deviceNum
     }
     this.getList()
+    this.getDeviceList()
   },
   methods: {
     async getList() {
@@ -233,6 +300,16 @@ export default {
         this.$message.error('获取传感器列表失败')
       } finally {
         this.listLoading = false
+      }
+    },
+    async getDeviceList() {
+      try {
+        const response = await getDeviceList({ pageNum: 1, pageSize: 1000 })
+        if (response.code === 200 && response.data) {
+          this.deviceList = response.data.list || []
+        }
+      } catch (error) {
+        console.error('获取设备列表失败:', error)
       }
     },
     handleFilter() {
@@ -273,19 +350,19 @@ export default {
           this.$message.error('请输入传感器名称')
           return
         }
-        
+
         if (!this.currentSensor.sensorCode || !this.currentSensor.sensorCode.trim()) {
           this.$message.error('请输入传感器编码')
           return
         }
-        
+
         // 验证校正值范围
         const adjustValue = parseFloat(this.currentSensor.adjustValue)
         if (isNaN(adjustValue) || adjustValue < -1024 || adjustValue > 1024) {
           this.$message.error('校正值必须在 -1024 到 1024 之间')
           return
         }
-        
+
         // 发送更新请求
         await updateSensor(this.currentSensor.id, {
           id: this.currentSensor.id,
@@ -293,13 +370,48 @@ export default {
           sensorCode: this.currentSensor.sensorCode.trim(),
           adjustValue: adjustValue
         })
-        
+
         this.$message.success('保存成功')
         this.settingDialogVisible = false
         this.getList()
       } catch (error) {
         console.error('保存失败:', error)
         this.$message.error(error.msg || '保存失败')
+      }
+    },
+    // 处理新增按钮点击
+    handleAdd() {
+      this.newSensor = {
+        parentId: null,
+        sensorTypeId: 5, // 默认选择温度传感器
+        sensorName: '',
+        sensorCode: ''
+      }
+      this.addDialogVisible = true
+    },
+    // 保存新增传感器
+    async handleSaveAdd() {
+      try {
+        // 表单验证
+        await this.$refs.addSensorForm.validate()
+
+        // 准备发送的数据，如果编码为空字符串则设为null
+        const sensorData = {
+          ...this.newSensor,
+          sensorCode: this.newSensor.sensorCode && this.newSensor.sensorCode.trim()
+            ? this.newSensor.sensorCode.trim()
+            : null
+        }
+
+        // 发送新增请求
+        await addSensor(sensorData)
+
+        this.$message.success('新增成功')
+        this.addDialogVisible = false
+        this.getList()
+      } catch (error) {
+        console.error('新增失败:', error)
+        this.$message.error(error.msg || '新增失败')
       }
     },
     getSensorTypeName(type) {
@@ -321,6 +433,23 @@ export default {
         8: 'info',
       }
       return typeMap[type] || ''
+    },
+    // 删除传感器
+    handleDelete(row) {
+      this.$confirm('确定要删除该传感器吗？删除后将无法恢复', '确认删除', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          await deleteSensor(row.id)
+          this.$message.success('删除成功')
+          this.getList()
+        } catch (error) {
+          console.error('删除传感器失败:', error)
+          this.$message.error(error.msg || '删除传感器失败')
+        }
+      }).catch(() => { })
     }
   }
 }
@@ -343,5 +472,11 @@ export default {
   font-size: 14px;
   color: #606266;
   line-height: 32px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 5px;
 }
 </style>

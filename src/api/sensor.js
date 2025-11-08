@@ -30,3 +30,20 @@ export function updateSensor(id, data) {
     data
   })
 }
+
+// 新增传感器
+export function addSensor(data) {
+  return request({
+    url: '/sensor',
+    method: 'post',
+    data
+  })
+}
+
+// 删除传感器
+export function deleteSensor(id) {
+  return request({
+    url: `/sensor/${id}`,
+    method: 'delete'
+  })
+}
